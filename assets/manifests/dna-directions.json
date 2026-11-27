@@ -2,9 +2,117 @@
   "version": 2,
   "directions": [
     {
+      "id": "holiday",
+      "label": "Holiday / Christmas",
+      "match": "holiday|christmas|xmas|navidad|chanukah|hanukkah|easter|halloween|thanksgiving|\\bcarol",
+      "bpm": [
+        70,
+        140
+      ],
+      "energy": "festive",
+      "instruments": [
+        "sleigh bells and glockenspiel",
+        "warm piano or strings",
+        "brushed drums and upright bass"
+      ],
+      "traits": "Festive holiday song: sleigh bells, glockenspiel, warm piano and strings, a cozy swinging or gently driving groove, a big singalong chorus and warm, joyful vocals.",
+      "avoid": "distorted guitar riffs|trap hi.?hats|rap verses|dark ambient",
+      "audio": "A festive Christmas holiday song with sleigh bells, glockenspiel, warm piano, strings and joyful singing."
+    },
+    {
+      "id": "childrens",
+      "label": "Children's / lullaby",
+      "match": "children|\\bkids\\b|lullab|sing.?along|nursery|disney|^stories$",
+      "bpm": [
+        70,
+        130
+      ],
+      "energy": "playful",
+      "instruments": [
+        "ukulele or acoustic guitar",
+        "glockenspiel and xylophone",
+        "light percussion"
+      ],
+      "traits": "Simple, warm children's song: short repeated singalong phrases, clear gentle vocals, bright ukulele or acoustic guitar, glockenspiel and xylophone, light hand percussion and a friendly bouncy feel.",
+      "avoid": "distorted guitar|heavy drums|trap|rap verses|aggressive",
+      "audio": "A playful children's singalong song with ukulele, glockenspiel, xylophone, light percussion and clear gentle singing."
+    },
+    {
+      "id": "regional-mexican",
+      "label": "Regional Mexican",
+      "match": "m[uú]sica mexicana|regional.?mexican|mariachi|\\bbanda\\b|norte[ñn]o|corrido|ranchera|grupero|tex.?mex|tejano|duranguense|sierre[ñn]o",
+      "bpm": [
+        80,
+        150
+      ],
+      "energy": "spirited",
+      "instruments": [
+        "trumpets and violins or accordion",
+        "bajo sexto and guitarrón",
+        "tuba or bass and snare"
+      ],
+      "traits": "Regional Mexican song: mariachi trumpets and violins or norteño accordion, bajo sexto and guitarrón, oom-pah tuba or bass with snare, a lively ranchera or corrido rhythm and passionate open-throated vocals.",
+      "avoid": "trap hi.?hats|synth bass drop|\bedm\b|lo.?fi",
+      "audio": "A Regional Mexican song with mariachi trumpets, violins, accordion, guitarrón, tuba and passionate singing."
+    },
+    {
+      "id": "brazilian",
+      "label": "Brazilian",
+      "match": "brazil|brasil|samba|\\bmpb\\b|sertanejo|forr[oó]|pagode|^ax[eé]$|choro|frevo|bossa|funk carioca|baile funk",
+      "bpm": [
+        70,
+        140
+      ],
+      "energy": "swaying",
+      "instruments": [
+        "nylon-string guitar or cavaquinho",
+        "pandeiro and surdo percussion",
+        "melodic bass"
+      ],
+      "traits": "Brazilian song: a syncopated samba or bossa nova groove, nylon-string guitar or cavaquinho, pandeiro, surdo and shaker percussion, warm melodic bass and smooth expressive vocals.",
+      "avoid": "distorted guitar riffs|trap hi.?hats|supersaw drop|metal",
+      "audio": "A Brazilian samba or bossa nova song with nylon-string guitar, cavaquinho, pandeiro, surdo percussion and smooth singing."
+    },
+    {
+      "id": "caribbean",
+      "label": "Caribbean",
+      "match": "caribbean|calypso|\\bsoca\\b|zouk|kompa|compas|steel ?pan|steel band",
+      "bpm": [
+        90,
+        160
+      ],
+      "energy": "carnival",
+      "instruments": [
+        "steel pans",
+        "carnival percussion",
+        "bass and brass stabs"
+      ],
+      "traits": "Caribbean soca and calypso song: bright steel pans, carnival percussion, bouncing bass, brass stabs, a jump-up rhythm and joyful call-and-response vocals.",
+      "avoid": "distorted guitar riffs|trap hi.?hats|dark ambient|metal",
+      "audio": "A Caribbean soca calypso song with steel pans, carnival percussion, bass, brass and joyful singing."
+    },
+    {
+      "id": "gospel",
+      "label": "Gospel / worship",
+      "match": "gospel|christian|\\bccm\\b|praise|worship|inspirational",
+      "bpm": [
+        65,
+        130
+      ],
+      "energy": "uplifting",
+      "instruments": [
+        "hammond organ and piano",
+        "gospel choir",
+        "bass and live drums"
+      ],
+      "traits": "Uplifting gospel and worship song: Hammond organ and piano, a powerful gospel choir with call-and-response, soulful lead vocals that build to a soaring climax, bass and live drums.",
+      "avoid": "trap hi.?hats|rap verses|distorted guitar riffs|dark ambient",
+      "audio": "An uplifting gospel worship song with Hammond organ, piano, a gospel choir, bass, drums and soulful singing."
+    },
+    {
       "id": "afrobeats",
       "label": "Afrobeats / Afropop",
-      "match": "afro.?beat|afropop|highlife|african",
+      "match": "afro.?beat|afropop|highlife|(?<!north )african|afro|^alt[eé]$|^benga$|bongo.?flava|chimurenga|coup[eé].?d[eé]cal[eé]|^fuji$|^genge$|kizomba|kuduro|kwaito|kwassa|mapouka|maskandi|mbalax|ndombolo|soukous|taarab|zouglou|afrikaans",
       "bpm": [
         90,
         120
@@ -76,7 +184,7 @@
     {
       "id": "arabic",
       "label": "Arabic traditions / pop",
-      "match": "arabic|arabesque|arabesk|oriental|middle eastern",
+      "match": "arabic|arabesque|arabesk|oriental|middle eastern|islamic|khaleeji|levant|dabke|\\bra[iï]\\b|tarab|farsi|fantezi|north african",
       "bpm": [
         72,
         128
@@ -94,7 +202,7 @@
     {
       "id": "indian",
       "label": "South Asian traditions / film",
-      "match": "bollywood|indian|hindustani|carnatic|bhangra|desi|qawwali|sufi",
+      "match": "bollywood|indian|hindustani|carnatic|bhangra|desi|qawwali|sufi|devotional|ghazal|assamese|bengali|rabindra|bhojpuri|gujarati|haryanvi|kannada|malayalam|marathi|\\bodia\\b|punjabi|rajasthani|tamil|telugu|urdu",
       "bpm": [
         70,
         140
@@ -166,7 +274,7 @@
     {
       "id": "rock",
       "label": "Alternative / rock",
-      "match": "rock|alternative|punk|grunge|рок",
+      "match": "(?<!lovers )rock|alternative(?! rap)|punk|grunge|рок|psychedelic|\\bsurf\\b|british invasion|jam band|\\bemo\\b|new wave|\\balt\\b",
       "bpm": [
         98,
         156
@@ -184,7 +292,7 @@
     {
       "id": "jazz",
       "label": "Jazz",
-      "match": "jazz|джаз",
+      "match": "jazz|джаз|\\bbop|bebop|dixieland|ragtime|fusion",
       "bpm": [
         72,
         144
@@ -202,7 +310,7 @@
     {
       "id": "soul",
       "label": "R&B / soul",
-      "match": "r&b|rnb|rhythm.*blues|soul",
+      "match": "r&b|rnb|rhythm.*blues|soul|motown|doo.?wop|quiet storm",
       "bpm": [
         72,
         116
@@ -216,6 +324,24 @@
       "traits": "Expressive R&B and soul singing, rich chords, rhythmic pocket, warm ensemble textures and a memorable melodic chorus.",
       "avoid": "heavy metal|pounding techno",
       "audio": "An R&B or soul song with soulful singing, electric piano, bass and a smooth drum groove."
+    },
+    {
+      "id": "swing",
+      "label": "Swing / crooner",
+      "match": "^vocal$|standards|swing|big band|crooner|easy listening",
+      "bpm": [
+        80,
+        180
+      ],
+      "energy": "swinging",
+      "instruments": [
+        "big band horns",
+        "upright bass and piano",
+        "brushed swing drums"
+      ],
+      "traits": "Swing and crooner song: a big band horn section, walking upright bass, piano comping, brushed swing drums and a smooth, confident crooner vocal with classic phrasing.",
+      "avoid": "trap hi.?hats|synth bass drop|distorted guitar|rap verses",
+      "audio": "A swing big band crooner song with horns, upright bass, piano, brushed swing drums and smooth vocals."
     },
     {
       "id": "blues",
@@ -238,7 +364,7 @@
     {
       "id": "country",
       "label": "Country / folk",
-      "match": "country|americana|bluegrass|acoustic|singer.songwriter",
+      "match": "country|americana|bluegrass|\\bacoustic|singer.songwriter|honky.?tonk|urban cowboy|cajun|zydeco",
       "bpm": [
         76,
         128
@@ -256,7 +382,7 @@
     {
       "id": "reggae",
       "label": "Reggae",
-      "match": "reggae(?!ton)|\\bdub\\b|\\bska\\b",
+      "match": "reggae(?!ton)|\\bdub\\b|\\bska\\b|lovers rock|dancehall",
       "bpm": [
         72,
         108
@@ -274,7 +400,7 @@
     {
       "id": "hip-hop",
       "label": "Hip-hop / rap",
-      "match": "hip.?hop|rap|рэп|хип.хоп",
+      "match": "hip.?hop|rap|рэп|хип.хоп|dirty south|drill",
       "bpm": [
         76,
         112
@@ -292,7 +418,7 @@
     {
       "id": "dance",
       "label": "Dance / EDM",
-      "match": "dance|house|techno|trance|edm|drum.*bass|dubstep|breakbeat|dnb",
+      "match": "dance(?!hall)|house|techno|trance|edm|drum.*bass|dubstep|breakbeat|dnb|^bass$|garage|hardcore|fitness|workout|^exercise$",
       "bpm": [
         120,
         174
@@ -310,7 +436,7 @@
     {
       "id": "ambient",
       "label": "Chill / lo-fi",
-      "match": "ambient|chill|lo.?fi|lounge|new age",
+      "match": "ambient|chill|lo.?fi|lounge|new age|meditation|healing|relaxation|yoga|nature|environmental|downtempo",
       "bpm": [
         60,
         100
@@ -328,7 +454,7 @@
     {
       "id": "electronic",
       "label": "Electronic / synth-pop",
-      "match": "electronic|synth|electro",
+      "match": "electronic|synth|electro|industrial",
       "bpm": [
         92,
         136
@@ -344,9 +470,27 @@
       "audio": "An electronic synth pop or synthwave song with synthesizers, synth bass, electronic drums and singing."
     },
     {
+      "id": "musical-theatre",
+      "label": "Musical theatre",
+      "match": "musical|broadway|show ?tunes|^shows$|music theat|cast recording|stage works",
+      "bpm": [
+        70,
+        150
+      ],
+      "energy": "dramatic",
+      "instruments": [
+        "pit orchestra strings and brass",
+        "piano",
+        "theatrical percussion"
+      ],
+      "traits": "Musical theatre song: a pit orchestra with strings, brass and piano, storytelling verses that build to a big belted showstopper chorus, clear diction and dramatic theatrical vocals.",
+      "avoid": "trap hi.?hats|rap verses|lo.?fi|distorted guitar riffs",
+      "audio": "A Broadway musical theatre song with a pit orchestra, piano and dramatic belted singing."
+    },
+    {
       "id": "classical",
       "label": "Classical / orchestral",
-      "match": "classical|orchestral|opera",
+      "match": "classical|orchestral|opera|baroque|romantic|symphon|concerto|sonata|chamber|choral|chant|cantata|oratorio|^mass$|\\blied\\b|art song|\\baria|bel canto|ballet|minimalism|impressionis|medieval|renaissance|early music|serialism|dodecaphony|neoclassic|tone poem|nocturne|^piano$|^violin$|^cello$|^guitar$|^percussion$|^fantasy$|^passion$|string quartet|polyphony|sacred|viennese|20th century|21st century|contemporary era|modern era|musique concr|spectral|new complexity|new simplicity|post.?modern|expressionism|modernism|eclecticism|polystylism|nationalism|pratica|ars antiqua|ars nova|minnesang|troubadour|trouv[eè]re|meistergesang|air de cours|english ayre|brass & woodwinds|solo instrumental|wedding music|^vocal music$",
       "bpm": [
         60,
         120
@@ -364,7 +508,7 @@
     {
       "id": "cinematic",
       "label": "Cinematic / epic",
-      "match": "soundtrack|\\bscore\\b|cinematic|\\bepic\\b|trailer|film|video game",
+      "match": "soundtrack|\\bscore\\b|cinematic|\\bepic\\b|trailer|film|video game|cinema",
       "bpm": [
         70,
         140
@@ -400,7 +544,7 @@
     {
       "id": "latin",
       "label": "Latin",
-      "match": "latin|salsa|bachata|bossa|flamenco|reggaeton",
+      "match": "latin|salsa|bachata|bossa|flamenco|reggaeton|bolero|mambo|^son$|timba|cha.?cha|guajira|guaracha|tropical|cuban|baladas|ra[ií]ces|cumbia",
       "bpm": [
         86,
         132
@@ -434,9 +578,27 @@
       "audio": "An indie pop or indie rock song with textured guitars, melodic bass, drums and singing."
     },
     {
+      "id": "enka-trot",
+      "label": "Enka / trot",
+      "match": "enka|\\btrot\\b|kay[oō]kyoku",
+      "bpm": [
+        70,
+        140
+      ],
+      "energy": "sentimental",
+      "instruments": [
+        "strings and brass",
+        "electric guitar melody lines",
+        "steady drums and bass"
+      ],
+      "traits": "Enka and trot style: sentimental melodies, ornamented vocals with strong vibrato, strings and brass fills, expressive electric guitar melody lines and a steady two-beat or ballad rhythm.",
+      "avoid": "trap hi.?hats|rap verses|supersaw drop|metal",
+      "audio": "A sentimental enka or trot ballad with strings, brass, electric guitar melody and vibrato-rich singing."
+    },
+    {
       "id": "pop",
       "label": "Pop",
-      "match": "pop|k.?pop|j.?pop|cantopop|mandopop|türkçe pop|русский поп",
+      "match": "pop|k.?pop|j.?pop|cantopop|mandopop|türkçe pop|русский поп|^korean$|^chinese$|^anime$|^turkish$|^russian$|adult contemporary|oldies|manilla|pilipino|^tribute$",
       "bpm": [
         92,
         132
@@ -454,7 +616,7 @@
     {
       "id": "traditional",
       "label": "Folk / regional traditions",
-      "match": "traditional|world|türk halk|turkish folk|türk sanat|anatolian folk|tango|fado|celtic|chanson|шансон|народн|polka|klezmer|folk",
+      "match": "traditional|world|türk halk|turkish folk|türk sanat|anatolian folk|tango|fado|celtic|chanson|шансон|народн|polka|klezmer|folk|halk|\\bsanat\\b|[öo]zg[üu]n|korean trad|chinese flute|chinese strings|tibetan|israeli|jewish|hawaii|dangdut|marching|bard in russian|romance in russian|drinking songs",
       "bpm": [
         72,
         132

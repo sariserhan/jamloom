@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {dnaSong as rawDnaSong,localSingerRoot,songInput} from '../lib/dna-song';
@@ -133,6 +134,10 @@ test('favorite identity includes genres, ignores order and case; direction follo
  const unknown=musicDirection({references:['Unknown','Other'],referenceMetadata:[{reference:'Other',genre:'Comedy',source:'itunes',id:1}]})!;
  assert.deepEqual([unknown.id,unknown.coverage,unknown.total,unknown.families],['pop',0,2,[]]);
  assert.equal(musicDirection({references:['I Will Never Die'],referenceMetadata:[{reference:'I Will Never Die',genre:'Soundtrack',source:'itunes',id:1}]})?.label,'Cinematic / epic');
+ // Site and worker must choose the same style for every Apple Music genre.
+ const apple:string[]=JSON.parse(readFileSync('../../tests/fixtures/apple-music-genres.json','utf8'));
+ const worker=JSON.parse(execFileSync('python3',['-c','import json,sys;sys.path.insert(0,"scripts");from dna_direction import direction_for;print(json.dumps({g:direction_for([{"reference":"x","catalogue_genre":g}])["id"] for g in json.load(open("tests/fixtures/apple-music-genres.json"))}))'],{cwd:'../..',encoding:'utf8'}));
+ for(const genre of apple)assert.equal(musicDirection({references:['x'],referenceMetadata:[{reference:'x',genre,source:'itunes',id:1}]})?.id,worker[genre],genre);
  assert.equal(musicDirection({references:[],referenceMetadata:[]}),null);
  // The worker recomputes the direction and requires an identical object.
  assert.equal(JSON.stringify(unknown),execFileSync('python3',['-c','import json,sys;sys.path.insert(0,"scripts");from dna_direction import direction_for;print(json.dumps(direction_for([{"reference":"Unknown"},{"reference":"Other","catalogue_genre":"Comedy"}]),ensure_ascii=False,separators=(",",":")))'],{cwd:'../..',encoding:'utf8'}).trim());

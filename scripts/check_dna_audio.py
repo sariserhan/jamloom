@@ -28,7 +28,10 @@ def assess(scores, target):
     # shortcut: conservative uncalibrated mismatch screen; validate thresholds on a listening-labelled cohort before public release.
     margin = .03
     # Parent/subgenre labels overlap. The required style must still beat unrelated styles.
-    related = {'heavy-rock': ['rock'], 'rock': ['heavy-rock', 'indie'], 'indie': ['rock'], 'cinematic': ['classical'], 'classical': ['cinematic']}.get(target, [])
+    related = {'heavy-rock': ['rock'], 'rock': ['heavy-rock', 'indie'], 'indie': ['rock'], 'cinematic': ['classical', 'musical-theatre'], 'classical': ['cinematic', 'musical-theatre'],
+               'musical-theatre': ['classical', 'cinematic', 'pop'], 'swing': ['jazz'], 'jazz': ['swing'], 'gospel': ['soul'], 'soul': ['gospel'],
+               'brazilian': ['latin'], 'regional-mexican': ['latin'], 'latin': ['brazilian', 'regional-mexican'], 'caribbean': ['reggae', 'latin'],
+               'holiday': ['pop', 'swing'], 'childrens': ['pop'], 'enka-trot': ['pop', 'traditional']}.get(target, [])
     rivals = [i for i, name in enumerate(ids) if name != target and name not in related]
     matches = sum(row[index] >= max(row[i] for i in rivals) - margin for row in scores)
     accepted = averages[index] >= .25 and averages[index] >= max(averages[i] for i in rivals)-margin and matches >= 3

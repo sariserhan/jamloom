@@ -1,3 +1,4 @@
+import json
 import sys
 from importlib.util import find_spec
 from pathlib import Path
@@ -55,6 +56,19 @@ class DnaAudio(unittest.TestCase):
         for genre in ['Soundtrack','Original Score','Cinematic','Epic','Video Game']:
             self.assertEqual(direction_for([{'reference':'x','catalogue_genre':genre}])['id'],'cinematic')
         self.assertEqual(direction_for([{'reference':'x','catalogue_genre':'Classical'}])['id'],'classical')
+        expected = {'Christmas: Jazz':'holiday',"Christmas: Children's":'holiday','Lullabies':'childrens','Música Mexicana':'regional-mexican',
+                    'Bossa Nova':'brazilian','Sertanejo':'brazilian','Soca':'caribbean','Praise & Worship':'gospel','Christian Rock':'gospel',
+                    'Standards':'swing','Big Band':'swing','Musicals':'musical-theatre','Enka':'enka-trot','Trot':'enka-trot',
+                    'Baroque':'classical','Vocal Music':'classical','Bebop':'jazz','Motown':'soul','Punjabi':'indian','Khaleeji':'arabic',
+                    'Kizomba':'afrobeats','Bengali':'indian','Alternative':'rock','Lovers Rock':'reggae','Modern Dancehall':'reggae',
+                    'Alternative Rap':'hip-hop','Electroacoustic':'electronic','North African':'arabic','Halk':'traditional','Meditation':'ambient'}
+        for genre,target in expected.items():
+            self.assertEqual(direction_for([{'reference':'x','catalogue_genre':genre}])['id'],target,genre)
+        apple = json.loads((Path(__file__).resolve().parent/'fixtures/apple-music-genres.json').read_text())
+        unmatched = sorted(g for g in apple if direction_for([{'reference':'x','catalogue_genre':g}])['coverage']==0)
+        # Places, comedy, spoken word, karaoke, effects and mixed religious labels use the uncertain pop fallback on purpose.
+        self.assertEqual(unmatched, ['Asia','Australia','Comedy','Dini','Europe','France','Hörspiele','Iberia','Indonesian Religious','Instrumental','Japan',
+                                     'Karaoke','North America','Novelty','Religious','Sound Effects','South Africa','South America','Spoken Word','Standup Comedy','Travel'])
         # Unrecognised genres still make a song: pop, marked uncertain by zero coverage.
         unknown = direction_for([{'reference':'Unknown'},{'reference':'Other','catalogue_genre':'Comedy'}])
         self.assertEqual((unknown['id'], unknown['coverage'], unknown['total'], unknown['families']), ('pop', 0, 2, []))

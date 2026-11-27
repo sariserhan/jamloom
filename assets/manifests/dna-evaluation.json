@@ -349,6 +349,114 @@
         }
       ],
       "seed": 828205
+    },
+    {
+      "id": "holiday",
+      "direction": "holiday",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Holiday / Christmas favorite",
+          "genre": "Christmas"
+        }
+      ],
+      "seed": 846124
+    },
+    {
+      "id": "childrens",
+      "direction": "childrens",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Children's / lullaby favorite",
+          "genre": "Children's Music"
+        }
+      ],
+      "seed": 846125
+    },
+    {
+      "id": "regional-mexican",
+      "direction": "regional-mexican",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Regional Mexican favorite",
+          "genre": "Música Mexicana"
+        }
+      ],
+      "seed": 846126
+    },
+    {
+      "id": "brazilian",
+      "direction": "brazilian",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Brazilian favorite",
+          "genre": "Samba"
+        }
+      ],
+      "seed": 846127
+    },
+    {
+      "id": "caribbean",
+      "direction": "caribbean",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Caribbean favorite",
+          "genre": "Soca"
+        }
+      ],
+      "seed": 846128
+    },
+    {
+      "id": "gospel",
+      "direction": "gospel",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Gospel / worship favorite",
+          "genre": "Gospel"
+        }
+      ],
+      "seed": 846129
+    },
+    {
+      "id": "swing",
+      "direction": "swing",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Swing / crooner favorite",
+          "genre": "Big Band"
+        }
+      ],
+      "seed": 846130
+    },
+    {
+      "id": "musical-theatre",
+      "direction": "musical-theatre",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Musical theatre favorite",
+          "genre": "Musicals"
+        }
+      ],
+      "seed": 846131
+    },
+    {
+      "id": "enka-trot",
+      "direction": "enka-trot",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Enka / trot favorite",
+          "genre": "Enka"
+        }
+      ],
+      "seed": 846132
     }
   ]
 }
