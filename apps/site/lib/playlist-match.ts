@@ -43,5 +43,6 @@ export function exactPlaylistMatch(title:string,choices:TasteSuggestion[]){
   });
  }
  // Catalogue editions with the same title, artist and genre give identical taste evidence.
- return matches.length&&matches.every(c=>same(c.reference,matches[0].reference)&&(musicDirection({references:[c.reference],referenceMetadata:[c.metadata!]})?.id??c.metadata!.genre)===(musicDirection({references:[matches[0].reference],referenceMetadata:[matches[0].metadata!]})?.id??matches[0].metadata!.genre))?matches[0]:undefined;
+ const family=(c:typeof matches[0])=>{const d=musicDirection({references:[c.reference],referenceMetadata:[c.metadata!]});return d?.coverage?d.id:c.metadata!.genre;};
+ return matches.length&&matches.every(c=>same(c.reference,matches[0].reference)&&family(c)===family(matches[0]))?matches[0]:undefined;
 }

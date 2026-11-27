@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {mkdtemp,mkdir,writeFile,readFile,rm} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {dnaSong as rawDnaSong,localSingerRoot,songInput} from '../lib/dna-song';
@@ -69,7 +70,7 @@ const receipt={plan_sha256:sha(plan),audio_sha256:sha(audio)};fs.writeFileSync(p
 fs.writeFileSync(p+'/status.json',JSON.stringify({state:'completed'}));},350);`,{mode:0o700});
   assert.equal((await dnaSong(request('POST','',{}))).status,400);
   assert.equal((await dnaSong(request('POST','',{large:'x'.repeat(4*1024*1024+1)}))).status,413);
-  assert.equal((await dnaSong(request('POST','',{...emptyTaste,references:['Unknown']}))).status,422);
+  // Unrecognised genres are accepted with an uncertain (pop) direction; see the direction test below.
   const response=await dnaSong(request('POST','',profile));assert.equal(response.status,202);
   const {id}=await response.json();assert.match(id,/^[a-f0-9]{32}$/);
   assert.equal((await dnaSong(request('POST','',profile))).status,409);
@@ -129,7 +130,11 @@ test('favorite identity includes genres, ignores order and case; direction follo
  assert.equal(musicDirection(snapshot)?.id,'heavy-rock');
  assert.equal(favoriteKey(snapshot),favoriteKey({...snapshot,references:['c','a','b']}));
  assert.notEqual(favoriteKey(snapshot),favoriteKey({...snapshot,referenceMetadata:[]}));
- assert.equal(musicDirection({references:['Unknown'],referenceMetadata:[]}),null);
+ const unknown=musicDirection({references:['Unknown','Other'],referenceMetadata:[{reference:'Other',genre:'Soundtrack',source:'itunes',id:1}]})!;
+ assert.deepEqual([unknown.id,unknown.coverage,unknown.total,unknown.families],['pop',0,2,[]]);
+ assert.equal(musicDirection({references:[],referenceMetadata:[]}),null);
+ // The worker recomputes the direction and requires an identical object.
+ assert.equal(JSON.stringify(unknown),execFileSync('python3',['-c','import json,sys;sys.path.insert(0,"scripts");from dna_direction import direction_for;print(json.dumps(direction_for([{"reference":"Unknown"},{"reference":"Other","catalogue_genre":"Soundtrack"}]),ensure_ascii=False,separators=(",",":")))'],{cwd:'../..',encoding:'utf8'}).trim());
  for(const [genre,target] of [['Dubstep','dance'],['Reggaeton','reggaeton'],['Rhythm and Blues','soul'],['Hardcore Dance','dance'],['Hard Rock','heavy-rock'],['Dub','reggae']])assert.equal(musicDirection({references:['x'],referenceMetadata:[{reference:'x',genre,source:'itunes',id:1}]})?.id,target);
 });
 

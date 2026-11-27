@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 import unicodedata
 
+FALLBACK_DIRECTION = 'pop'
 POLICY = json.loads((Path(__file__).resolve().parents[1]/'assets/manifests/dna-directions.json').read_text())
 
 
@@ -16,8 +17,9 @@ def direction_for(refs):
         match = next((d for d in POLICY['directions'] if re.search(d['match'], ref.get('catalogue_genre') or '', re.I)), None)
         if match:votes[match['id']] = votes.get(match['id'], 0)+1
     ranked = sorted(votes, key=lambda k: (-votes[k], k))
-    if not ranked:raise ValueError('No supported catalogue genres. Choose a specific song or artist from search.')
-    primary = next(d for d in POLICY['directions'] if d['id'] == ranked[0])
+    if not seen:raise ValueError('Choose a specific song or artist from search.')
+    # Owner rule: unrecognised genres still get a song, marked uncertain by zero coverage. Mirrors taste-direction.ts.
+    primary = next(d for d in POLICY['directions'] if d['id'] == (ranked[0] if ranked else FALLBACK_DIRECTION))
     return {'version': POLICY['version'], **primary, 'coverage': sum(votes.values()), 'total': len(seen),
             'families': [{'id': k, 'label': next(d['label'] for d in POLICY['directions'] if d['id'] == k), 'count': votes[k]} for k in ranked]}
 

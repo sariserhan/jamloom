@@ -32,7 +32,7 @@ for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   await page.getByRole('heading',{name:'Your favorite music'}).waitFor();
   const search=page.getByRole('combobox',{name:'Search artists or tracks'});
   assert.equal(await page.getByRole('list',{name:'How Music DNA works'}).locator('li').count(),3);
-  assert.equal(await page.getByRole('button',{name:'Make my music',exact:true}).isDisabled(),true);
+  assert.equal(await page.getByRole('button',{name:'Add a favorite to start',exact:true}).isDisabled(),true);
   for(const width of [1280,390,320]){
    await page.setViewportSize({width,height:900});await page.evaluate(()=>scrollTo(0,0));
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

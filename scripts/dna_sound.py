@@ -105,7 +105,8 @@ def sound_guidance(tracks, direction, seed):
         if row['basis'] != 'familiar' or row['confidence'] != 'medium':
             continue
         try:
-            if direction_for([row])['id'] != direction['id']:
+            own = direction_for([row])
+            if not own['coverage'] or own['id'] != direction['id']:
                 continue
         except ValueError:
             continue

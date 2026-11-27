@@ -2,6 +2,7 @@ import policy from '../../../assets/manifests/dna-directions.json';
 import type {ReferenceMetadata} from './taste-catalogue';
 
 export type FavoriteSnapshot={vocalLanguage?:string;references:string[];referenceMetadata:ReferenceMetadata[]};
+export const FALLBACK_DIRECTION='pop';
 const normalized=(s:string)=>s.normalize('NFKC').trim().toLowerCase();
 function genresByReference(snapshot:FavoriteSnapshot){
  const genres=new Map<string,string>();
@@ -23,8 +24,9 @@ export function musicDirection(snapshot:FavoriteSnapshot){
   if(match)votes.set(match.id,(votes.get(match.id)??0)+1);
  }
  const ranked=[...votes].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1));
- if(!ranked.length)return null;
- const primary=policy.directions.find(d=>d.id===ranked[0][0])!;
+ if(!seen.size)return null;
+ // Owner rule: unrecognised genres still get a song, marked uncertain by zero coverage. Mirrors scripts/dna_direction.py.
+ const primary=policy.directions.find(d=>d.id===(ranked[0]?.[0]??FALLBACK_DIRECTION))!;
  return {version:policy.version,...primary,coverage:[...votes.values()].reduce((a,b)=>a+b,0),total:seen.size,
   families:ranked.map(([id,count])=>({id,label:policy.directions.find(d=>d.id===id)!.label,count}))};
 }
