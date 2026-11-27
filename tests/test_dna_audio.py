@@ -52,8 +52,11 @@ class DnaAudio(unittest.TestCase):
         self.assertEqual(direction_for([{'reference':'x','catalogue_genre':'Reggaeton'}])['id'], 'reggaeton')
         for genre,target in [('Dubstep','dance'),('Hardcore Dance','dance'),('Hard Rock','heavy-rock'),('Post-hardcore','heavy-rock'),('Dub','reggae')]:
             self.assertEqual(direction_for([{'reference':'x','catalogue_genre':genre}])['id'],target)
+        for genre in ['Soundtrack','Original Score','Cinematic','Epic','Video Game']:
+            self.assertEqual(direction_for([{'reference':'x','catalogue_genre':genre}])['id'],'cinematic')
+        self.assertEqual(direction_for([{'reference':'x','catalogue_genre':'Classical'}])['id'],'classical')
         # Unrecognised genres still make a song: pop, marked uncertain by zero coverage.
-        unknown = direction_for([{'reference':'Unknown'},{'reference':'Other','catalogue_genre':'Soundtrack'}])
+        unknown = direction_for([{'reference':'Unknown'},{'reference':'Other','catalogue_genre':'Comedy'}])
         self.assertEqual((unknown['id'], unknown['coverage'], unknown['total'], unknown['families']), ('pop', 0, 2, []))
         with self.assertRaises(ValueError):direction_for([])
 

@@ -130,11 +130,12 @@ test('favorite identity includes genres, ignores order and case; direction follo
  assert.equal(musicDirection(snapshot)?.id,'heavy-rock');
  assert.equal(favoriteKey(snapshot),favoriteKey({...snapshot,references:['c','a','b']}));
  assert.notEqual(favoriteKey(snapshot),favoriteKey({...snapshot,referenceMetadata:[]}));
- const unknown=musicDirection({references:['Unknown','Other'],referenceMetadata:[{reference:'Other',genre:'Soundtrack',source:'itunes',id:1}]})!;
+ const unknown=musicDirection({references:['Unknown','Other'],referenceMetadata:[{reference:'Other',genre:'Comedy',source:'itunes',id:1}]})!;
  assert.deepEqual([unknown.id,unknown.coverage,unknown.total,unknown.families],['pop',0,2,[]]);
+ assert.equal(musicDirection({references:['I Will Never Die'],referenceMetadata:[{reference:'I Will Never Die',genre:'Soundtrack',source:'itunes',id:1}]})?.label,'Cinematic / epic');
  assert.equal(musicDirection({references:[],referenceMetadata:[]}),null);
  // The worker recomputes the direction and requires an identical object.
- assert.equal(JSON.stringify(unknown),execFileSync('python3',['-c','import json,sys;sys.path.insert(0,"scripts");from dna_direction import direction_for;print(json.dumps(direction_for([{"reference":"Unknown"},{"reference":"Other","catalogue_genre":"Soundtrack"}]),ensure_ascii=False,separators=(",",":")))'],{cwd:'../..',encoding:'utf8'}).trim());
+ assert.equal(JSON.stringify(unknown),execFileSync('python3',['-c','import json,sys;sys.path.insert(0,"scripts");from dna_direction import direction_for;print(json.dumps(direction_for([{"reference":"Unknown"},{"reference":"Other","catalogue_genre":"Comedy"}]),ensure_ascii=False,separators=(",",":")))'],{cwd:'../..',encoding:'utf8'}).trim());
  for(const [genre,target] of [['Dubstep','dance'],['Reggaeton','reggaeton'],['Rhythm and Blues','soul'],['Hardcore Dance','dance'],['Hard Rock','heavy-rock'],['Dub','reggae']])assert.equal(musicDirection({references:['x'],referenceMetadata:[{reference:'x',genre,source:'itunes',id:1}]})?.id,target);
 });
 

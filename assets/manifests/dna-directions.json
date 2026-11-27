@@ -362,6 +362,24 @@
       "audio": "A classical vocal or orchestral song with acoustic piano, strings and classical singing."
     },
     {
+      "id": "cinematic",
+      "label": "Cinematic / epic",
+      "match": "soundtrack|\\bscore\\b|cinematic|\\bepic\\b|trailer|film|video game",
+      "bpm": [
+        70,
+        140
+      ],
+      "energy": "epic",
+      "instruments": [
+        "orchestral strings and brass",
+        "cinematic percussion",
+        "choir and piano"
+      ],
+      "traits": "Cinematic film-score inspired song: soaring orchestral strings and brass, thunderous cinematic drums, choir swells, a quiet emotional opening that rises into a huge anthemic chorus with powerful soaring vocals.",
+      "avoid": "rap verses|lo.?fi|bedroom|supersaw drop|chiptune|twang",
+      "audio": "An epic cinematic song with a full orchestra, strings, brass, choir, big film-trailer drums and soaring singing."
+    },
+    {
       "id": "funk",
       "label": "Funk / disco",
       "match": "funk|disco",

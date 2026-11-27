@@ -7,7 +7,10 @@
       "direction": "pop",
       "language": "fr",
       "favorites": [
-        {"reference": "Dernière danse — Indila", "genre": "French Pop"}
+        {
+          "reference": "Dernière danse — Indila",
+          "genre": "French Pop"
+        }
       ],
       "seed": 846123
     },
@@ -298,6 +301,18 @@
         }
       ],
       "seed": 804448
+    },
+    {
+      "id": "cinematic",
+      "direction": "cinematic",
+      "language": "en",
+      "favorites": [
+        {
+          "reference": "Coverage fixture: Cinematic / epic favorite",
+          "genre": "Soundtrack"
+        }
+      ],
+      "seed": 804449
     },
     {
       "id": "funk",
