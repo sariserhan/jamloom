@@ -91,7 +91,7 @@ export class CloudSongs{
  }
  async input(owner:string,value:unknown){
   if(this.commerce.product==='music-dna'){
-   let profile;try{profile=songInput(value);}catch{throw new AudioError('Choose songs or artists from search before making your song.');}if(!musicDirection(profile))throw new AudioError('Choose a specific song or artist from search so we can find your style.',422);return profile;
+   let profile;try{profile=songInput(value);}catch{throw new AudioError('Choose songs or artists from search before making your song.');}if(!musicDirection(profile))throw new AudioError('Add at least one song or artist from search, then try again.',422);return profile;
   }
   const input=recordingInput(value as Record<string,unknown>);
   if(!(await this.commerce.pool.query('SELECT 1 FROM song_uploads WHERE id=$1 AND owner_id=$2 AND expires_at>now()',[input.sourceId,owner])).rowCount)throw new AudioError('Upload your recording again.');

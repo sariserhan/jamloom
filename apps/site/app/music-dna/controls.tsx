@@ -165,7 +165,7 @@ export function TasteNotebook(){
    if(!mounted.current){if(cloudRequest)try{localStorage.setItem('jamloom-dna-songs-v1',JSON.stringify([result.id]));}catch{}return;}
    if(controller.signal.aborted){await fetch(songUrl(result.id),{method:'DELETE',headers:{'X-Jamloom-DNA':'1'}});return;}
    setPromptOpen(false);setJob(result.id);announceSong(result.id,'music-dna');setProgress({state:result.state??'running',phase:result.phase??'preparing'});setMessage('');
-  }catch(error){if(cloudRequest&&mounted.current&&!controller.signal.aborted){setPromptOpen(false);setJob(cloudRequest);setProgress({state:'reconnecting'});return;}if(!controller.signal.aborted&&mounted.current){setRendering(false);setProgress({state:'failed'});setMessage(error instanceof Error?error.message:'Unable to make this song.');}}
+  }catch(error){if(cloudRequest&&mounted.current&&!controller.signal.aborted){setPromptOpen(false);setJob(cloudRequest);setProgress({state:'reconnecting'});return;}if(!controller.signal.aborted&&mounted.current){setRendering(false);setProgress({state:'not-started',reason:error instanceof Error&&error.message?error.message:undefined});setMessage('');}}
   finally{submittingCloud.current=null;if(analysis.current===controller)analysis.current=null;}
  }
  async function sync(method:'GET'|'POST'|'DELETE'){
@@ -195,7 +195,7 @@ export function TasteNotebook(){
  <PlaylistPicker disabled={locked||!loaded} onSearch={text=>setPlaylistQuery({text})} onAdd={addPlaylist} onBusy={setPlaylistBusy}/>
  <FavoriteSearch saved={profile.references} disabled={locked||!loaded} onSelect={(reference,metadata)=>{addSong(reference,metadata);setPlaylistQuery(null);}} playlistQuery={playlistQuery}/>
  <div className="dna-favorites">{[...new Set(profile.references)].slice(0,favoriteCount).map(reference=><div className="dna-favorite" role="group" aria-label={reference} key={reference}>
-  <span className="dna-favorite-icon" aria-hidden="true">♫</span><strong>{reference}</strong>{profile.referenceMetadata?.find(m=>m.reference===reference)?.genre&&<small> · {profile.referenceMetadata.find(m=>m.reference===reference)!.genre}</small>}<button className="secondary" disabled={locked} aria-label={`Remove favorite ${reference}`} onClick={()=>remove(reference)}>×</button>
+  <span className="dna-favorite-icon" aria-hidden="true">♫</span><span className="dna-favorite-name"><strong>{reference}</strong>{profile.referenceMetadata?.find(m=>m.reference===reference)?.genre&&<small>{profile.referenceMetadata.find(m=>m.reference===reference)!.genre}</small>}</span><button className="secondary" disabled={locked} aria-label={`Remove favorite ${reference}`} onClick={()=>remove(reference)}>×</button>
   <details><summary>Listen elsewhere</summary><div className="product-actions"><a href={`https://www.youtube.com/results?search_query=${encodeURIComponent(reference)}`} target="_blank" rel="noreferrer">Find on YouTube ↗</a><a href={`https://open.spotify.com/search/${encodeURIComponent(reference)}`} target="_blank" rel="noreferrer">Find on Spotify ↗</a></div></details>
  </div>)}</div>
  {profile.references.length>favoriteCount&&<button className="secondary" onClick={()=>setFavoriteCount(n=>n+24)}>Show more favorites ({profile.references.length-favoriteCount} remaining)</button>}

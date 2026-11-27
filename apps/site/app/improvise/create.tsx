@@ -88,7 +88,7 @@ export function ImproviseCreate(){
    submitting.current=true;try{localStorage.setItem(historyKey,requestId.current);}catch{}
    const result=await post({action:'submit',requestId:requestId.current,token:price!.token,profile,visibility,publicConsent:sharing},true);
    setJob(result.id);setProgress({state:result.state});setOpen(false);announceSong(result.id,'improvise');
-  }catch(error){if(submitting.current&&requestId.current){if(alive.current){setJob(requestId.current);setOpen(false);setProgress({state:'reconnecting'});}return;}if(alive.current&&!upload.current?.signal.aborted){setProgress({state:'failed'});setMessage(error instanceof Error?error.message:'Unable to start your song.');}}
+  }catch(error){if(submitting.current&&requestId.current){if(alive.current){setJob(requestId.current);setOpen(false);setProgress({state:'reconnecting'});}return;}if(alive.current&&!upload.current?.signal.aborted){setProgress({state:'not-started',reason:error instanceof Error&&error.message?error.message:undefined});setMessage('');}}
   finally{submitting.current=false;setBusy(false);upload.current=null;}
  }
  async function cancel(){

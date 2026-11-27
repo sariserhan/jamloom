@@ -9,6 +9,7 @@ const stages = {
   saving: ['Almost ready to listen', 'We’re saving your finished music.', 2],
   completed: ['Your music is ready', 'Press Play below to listen.', 3],
   failed: ['We couldn’t finish this time', 'Your earlier music is safe. Please try again.', -1],
+  'not-started': ['Your song didn’t start', 'No credits were used and your choices are saved. You can try again.', -1],
   rejected: ['This take wasn’t the right fit', 'We couldn’t match your musical direction this time. Your favorites are saved. Please try again.', -1],
   cancelled: ['Creation stopped', 'Your earlier music is still available.', -1],
   cancelling: ['Stopping your song', 'We’re confirming the cancellation. Your reserved credits will be returned.', -1],
@@ -17,7 +18,7 @@ const stages = {
 
 /** Public-facing copy is allowlisted: never display raw provider diagnostics. */
 export function generationProgress(state, phase, credits) {
-  const terminal = ['completed', 'failed', 'rejected', 'cancelled'].includes(state);
+  const terminal = ['completed', 'failed', 'not-started', 'rejected', 'cancelled'].includes(state);
   const key = terminal ? state : phase === 'starting' && ['queued', 'running'].includes(state) ? 'starting' : (state === 'queued' ? 'queued' : state === 'cancelling' ? 'cancelling' : state === 'reconnecting' ? 'reconnecting' :
     ['starting', 'preparing', 'writing', 'composing', 'retrying', 'checking', 'saving'].includes(phase) ? phase : 'composing');
   const [title, originalDetail, step] = stages[key];

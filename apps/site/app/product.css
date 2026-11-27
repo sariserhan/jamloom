@@ -103,7 +103,7 @@
 .dna-favorite-icon{display:grid;place-items:center;width:36px;height:36px;background:#38432f;border-radius:6px;color:#c9fa78;font-size:22px}
 .dna-favorite:nth-child(3n+2) .dna-favorite-icon{background:#44394f;color:#dbc5f7}
 .dna-favorite:nth-child(3n) .dna-favorite-icon{background:#453d2e;color:#f2dba9}
-.dna-favorite strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.dna-favorite-name{display:grid;min-width:0}.dna-favorite strong{font-size:14px;line-height:1.4;overflow-wrap:anywhere}.dna-favorite-name small{font-size:12px;color:#aab3a3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .dna-favorite>button{padding:0;width:44px;font-size:24px;background:transparent;border-color:transparent}
 .dna-favorite details{grid-column:2/-1;font-size:12px;color:#c6cebf}
 .music-dna-page .dna-favorite .product-actions{margin:10px 0 4px;gap:10px}
