@@ -50,7 +50,7 @@ class ImproviseVocals(unittest.TestCase):
         captured=[]
         def parameters(**kwargs):
             captured.append(kwargs)
-            return SimpleNamespace(**kwargs,shift=3)
+            return SimpleNamespace(**{'shift':1.0,**kwargs})
         torch=SimpleNamespace(set_num_threads=lambda _:None,manual_seed=lambda _:None,__version__='test-only')
         engine=SimpleNamespace(device='test-only',dtype='test-only',use_mlx_vae=False)
         with tempfile.TemporaryDirectory() as folder:
@@ -66,6 +66,7 @@ class ImproviseVocals(unittest.TestCase):
             self.assertEqual(captured[0]['lyrics'],'[Instrumental]')
             self.assertNotIn('reference_audio',captured[0])
             self.assertNotIn('src_audio',captured[0])
+            self.assertEqual(captured[0]['shift'],1.0)  # Improvise keeps its accepted sound; shift 3 is Music DNA only
             report=json.loads((root/'output/complete.json').read_text())
             self.assertEqual(report['task_type'],'text2music')
             self.assertTrue(report['case']['instrumental'])

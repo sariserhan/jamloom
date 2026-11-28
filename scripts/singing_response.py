@@ -604,9 +604,12 @@ def sing(root, plan_path, output, case_id, conditioning_path=None, reference_sin
                          'repainting_end': conditioning['repaint'][1], 'chunk_mask_mode': 'explicit',
                          'repaint_mode': 'balanced', 'repaint_strength': conditioning['strength'],
                          'repaint_wav_crossfade_sec': .04}
+    # Upstream recommends shift=3 for turbo ("stronger semantics"); Music DNA only, 2026-11-28,
+    # after 5 of 6 hosted songs missed their style at the default 1.0. Improvise keeps its accepted sound.
+    shift = 3.0 if plan['schema'] == 'jamloom-dna-song-1' else 1.0
     params = GenerationParams(caption=description, bpm=c['bpm'], duration=c['duration'], seed=c['seed'],
                               instrumental=instrumental, lyrics='[Instrumental]' if instrumental else c['lyrics'],
-                              vocal_language=c.get('vocal_language','en'), inference_steps=8, **source_params,
+                              vocal_language=c.get('vocal_language','en'), inference_steps=8, shift=shift, **source_params,
                               thinking=False, use_cot_metas=False, use_cot_caption=False, use_cot_language=False, use_cot_lyrics=False)
     with phase('sing-generate'):
         result = generate_music(dit, lm, params, GenerationConfig(batch_size=1, audio_format='wav', use_random_seed=False, seeds=[c['seed']]), save_dir=str(output / 'raw'))

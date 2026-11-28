@@ -12,6 +12,7 @@ import shutil
 import subprocess
 import sys
 import signal
+import time
 
 from singing_response import CODE_REVISION, WEIGHT_REVISION, VOICES, VOCAL_PROFILES, choose_vocal_profile, cast_singer_reference, vocal_description, digest, lyric_model, planner_functions, text_field, validate_plan
 from dna_direction import direction_for, validate_direction
@@ -376,7 +377,53 @@ def check_render(work, env):
             (work/'check-attempts.json').write_text(json.dumps(attempts))
 
 
-def run(work):
+TAKE_FILES=('singer','singer.log','plan.json','fit.json','fit.log','fit-retry.log','fit-interrupted.json','check-attempts.json')
+
+
+def move_take(source, target):
+    target.mkdir(exist_ok=True)
+    for name in TAKE_FILES:
+        if (source/name).exists():(source/name).rename(target/name)
+
+
+def render(work, env, plan):
+    with (work/'singer.log').open('x') as log:
+        subprocess.run([sys.executable, str(ROOT/'scripts/singing_response.py'), 'sing', '--runtime', str(RUNTIME),
+                       '--plan', str(work/'plan.json'), '--case', plan['cases'][0]['id'], '--output', str(work/'singer')],
+                       env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
+    status(work, 'running', 'Checking the finished audio and describing its style match…', 'checking')
+    check_render(work,env)
+    fit = json.loads((work/'fit.json').read_text())
+    if fit.get('technical') != 'PASS' or fit.get('delivery_policy') != 'style-guidance-v1' or type(fit.get('accepted')) is not bool:
+        raise ValueError('Missing technical audio verification')
+    return fit
+
+
+def target_score(fit):
+    return fit.get('scores',{}).get(fit.get('target'),float('-inf'))
+
+
+def second_take(work, env, plan, fit, deadline, take_seconds):
+    """Owner-authorized 2026-11-28: one more take after a failed style screen; keep the closer one."""
+    # ponytail: time estimate = first take's render+check; skip when it might not fit the worker deadline.
+    if fit['accepted'] or deadline is None or time.monotonic()+take_seconds*1.25+30 > deadline:
+        return fit, [{'take':1,'accepted':fit['accepted'],'score':target_score(fit),'kept':True}]
+    first=work/'take-1';move_take(work,first)
+    try:
+        retried=retry_direction(json.loads((first/'plan.json').read_text()))
+        with (work/'plan.json').open('x') as f:json.dump(retried,f,indent=2,ensure_ascii=False)
+        status(work, 'running', 'Recording a second take closer to your style…', 'retrying')
+        again=render(work,env,retried)
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        move_take(work,work/'take-2');move_take(first,work)
+        return fit, [{'take':1,'accepted':False,'score':target_score(fit),'kept':True},{'take':2,'state':'failed','kept':False}]
+    keep_second=again['accepted'] or target_score(again)>target_score(fit)
+    if not keep_second:move_take(work,work/'take-2');move_take(first,work)
+    return (again if keep_second else fit), [{'take':1,'accepted':False,'score':target_score(fit),'kept':not keep_second},
+                                             {'take':2,'accepted':again['accepted'],'score':target_score(again),'kept':keep_second}]
+
+
+def run(work, deadline=None):
     env = {**os.environ, 'HF_HUB_OFFLINE': '1', 'HF_HUB_DISABLE_TELEMETRY': '1', 'PYTORCH_ENABLE_MPS_FALLBACK': '1'}
     try:
         status(work, 'running', 'Understanding your favorites and writing your song…', 'writing')
@@ -386,17 +433,12 @@ def run(work):
         if plan.get('input_sha256') != digest(work/'input.json') or plan.get('direction') != direction_for(favorites(json.loads((work/'input.json').read_text())['profile'])):
             raise ValueError('Song plan does not match its saved favorites')
         status(work, 'running', 'Recording the AI singer and band. This can take several minutes…', 'composing')
-        with (work/'singer.log').open('x') as log:
-            subprocess.run([sys.executable, str(ROOT/'scripts/singing_response.py'), 'sing', '--runtime', str(RUNTIME),
-                           '--plan', str(work/'plan.json'), '--case', plan['cases'][0]['id'], '--output', str(work/'singer')],
-                           env=env, stdout=log, stderr=subprocess.STDOUT, check=True, timeout=1200)
-        status(work, 'running', 'Checking the finished audio and describing its style match…', 'checking')
-        check_render(work,env)
-        fit = json.loads((work/'fit.json').read_text())
-        if fit.get('technical') != 'PASS' or fit.get('delivery_policy') != 'style-guidance-v1' or type(fit.get('accepted')) is not bool:
-            raise ValueError('Missing technical audio verification')
-        # Owner-authorized 2026-11-01: genre similarity is guidance, not a quality veto.
-        # Preserve the actual screen result; do not rerender or mark it accepted.
+        started=time.monotonic()
+        fit=render(work,env,plan)
+        # Owner-authorized 2026-11-01: genre similarity is guidance, not a quality veto; the
+        # actual screen result is preserved and never marked accepted. 2026-11-28: one more take allowed.
+        fit,takes=second_take(work,env,plan,fit,deadline,time.monotonic()-started)
+        (work/'takes.json').write_text(json.dumps(takes))
         status(work, 'completed', 'Your song is ready. Press Play to listen.')
     except (OSError, ValueError, subprocess.SubprocessError) as error:
         if isinstance(error,subprocess.CalledProcessError):
@@ -430,6 +472,6 @@ if __name__ == '__main__':
             except BlockingIOError:
                 status(args.work, 'failed', 'This Mac is busy making music or learning from feedback. Try again after it finishes.')
                 sys.exit(1)
-            run(args.work.resolve())
+            run(args.work.resolve(), time.monotonic()+args.deadline_seconds if args.deadline_seconds else None)
     else:
         draft(args.work.resolve())

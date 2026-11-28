@@ -194,7 +194,8 @@ def execute(work, timeout):
         child = subprocess.Popen([str(ROOT/'build-style-training/upstream/.venv/bin/python'), str(Path(__file__).with_name('pipeline.py')), str(work)],
             stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
             env={**os.environ, 'JAMLOOM_INFERENCE_DEVICE': 'cuda', 'HF_HUB_OFFLINE': '1', 'HF_HUB_DISABLE_TELEMETRY': '1',
-                 'JAMLOOM_TIMING_FILE': str(timing), 'JAMLOOM_TIMING_START_NS': str(started)})
+                 'JAMLOOM_TIMING_FILE': str(timing), 'JAMLOOM_TIMING_START_NS': str(started),
+                 'JAMLOOM_DEADLINE_SECONDS': str(timeout)})
         try:
             if child.wait(timeout=timeout):
                 raise GenerationFailure(failure_location(work))

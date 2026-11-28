@@ -1,8 +1,10 @@
 """Execute the existing musical pipelines inside an isolated worker job directory."""
 import json
 from pathlib import Path
+import os
 import shutil
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'scripts'))
@@ -20,7 +22,10 @@ def run(work):
         from singing_response import digest
         request = {**payload, 'direction': direction_for(music_dna_song.favorites(payload['profile']))}
         (work/'input.json').write_text(json.dumps(request))
-        music_dna_song.run(work)
+        # Same clock as the handler's timeout, so a second take is only tried when it fits.
+        started=int(os.environ.get('JAMLOOM_TIMING_START_NS',time.monotonic_ns()))/1e9
+        timeout=os.environ.get('JAMLOOM_DEADLINE_SECONDS')
+        music_dna_song.run(work, started+int(timeout) if timeout else None)
         if json.loads((work/'status.json').read_text())['state'] != 'completed':
             raise ValueError('Song did not pass technical checks')
         fit = json.loads((work/'fit.json').read_text())
@@ -31,7 +36,8 @@ def run(work):
         performance=json.loads((work/'singer/complete.json').read_text())
         if performance['audio_sha256']!=fit['audio_sha256']:raise ValueError('Singer receipt mismatch')
         result = {'plan': json.loads((work/'plan.json').read_text()), 'fit': fit,
-                  'performance': {'audio_sha256':performance['audio_sha256'],'vocal_identity':performance.get('vocal_identity')}}
+                  'performance': {'audio_sha256':performance['audio_sha256'],'vocal_identity':performance.get('vocal_identity')},
+                  'takes': json.loads((work/'takes.json').read_text())}
     else:
         import singer_studio
         singer_studio.OUTPUT = work/'improvise'

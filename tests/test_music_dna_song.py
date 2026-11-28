@@ -244,6 +244,36 @@ class MusicDnaSong(unittest.TestCase):
                 self.assertEqual(json.loads((work/'fit.json').read_text())['accepted'],accepted[0])
                 self.assertFalse((work/'rejected-1').exists())
 
+    def test_failed_style_gets_one_more_take_and_keeps_the_closer_one(self):
+        import time
+        # (first take, second take, deadline seconds) -> kept take
+        for fits,budget,kept in [(((False,.30),(False,.40)),900,2),(((False,.40),(False,.30)),900,1),
+                                 (((False,.30),(True,.29)),900,2),(((True,.30),None),900,1),(((False,.30),None),0,1)]:
+            with self.subTest(fits=fits,budget=budget), tempfile.TemporaryDirectory() as folder:
+                work=Path(folder)
+                profile={'references':[r['reference'] for r in self.refs], 'referenceMetadata':[{'reference':self.refs[0]['reference'],'genre':'Soul'}]}
+                (work/'input.json').write_text(json.dumps({'profile':profile,'direction':direction_for(self.refs),'seed':123}))
+                rendered=[]
+                def process(command, **kwargs):
+                    if command[2]=='draft':
+                        plan=song_plan(copy.deepcopy(self.data),self.refs,123)
+                        plan['input_sha256']=digest(work/'input.json')
+                        (work/'plan.json').write_text(json.dumps(plan))
+                    elif 'singing_response.py' in command[1]:
+                        rendered.append(json.loads((work/'plan.json').read_text())['cases'][0]['seed'])
+                        (work/'singer').mkdir();(work/'singer/singer.wav').write_bytes(b'take%d'%len(rendered))
+                    else:
+                        accepted,score=fits[len(rendered)-1]
+                        (work/'fit.json').write_text(json.dumps({'accepted':accepted,'target':'soul','scores':{'soul':score},'technical':'PASS','delivery_policy':'style-guidance-v1'}))
+                with patch('music_dna_song.subprocess.run',side_effect=process):run(work,time.monotonic()+budget)
+                self.assertEqual(rendered,[123] if fits[1] is None else [123,124])
+                self.assertEqual((work/'singer/singer.wav').read_bytes(),b'take%d'%kept)
+                self.assertEqual(json.loads((work/'plan.json').read_text())['cases'][0]['seed'],122+kept)
+                self.assertEqual(json.loads((work/'fit.json').read_text())['accepted'],fits[kept-1][0])
+                takes=json.loads((work/'takes.json').read_text())
+                self.assertEqual([t['take'] for t in takes if t['kept']],[kept])
+                self.assertEqual(json.loads((work/'status.json').read_text())['state'],'completed')
+
     def test_heavy_list_cannot_be_softened_by_the_planner(self):
         refs = [{'reference': 'Heavy favorite', 'catalogue_genre': 'Metal'}]
         direction = direction_for(refs)
