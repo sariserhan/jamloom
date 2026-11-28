@@ -17,7 +17,7 @@ export function validateProfileLease(profile:string,lease?:ActiveWorkerLease){
   if(lease.maxMicros<Math.ceil((lease.expiresAt-lease.startsAt)/1000+130)*rate+20000)throw Error('Active-worker lease does not cover the selected hardware rate');
  }
 }
-export const CLOUD_WORKER_IMAGE='ghcr.io/sariserhan/jamloom/music-worker@sha256:0aadd1b92dc16708207f2e949d4cc0128f911d930a065f8efbc5b2b91ba3bf55';
+export const CLOUD_WORKER_IMAGE='ghcr.io/sariserhan/jamloom/music-worker@sha256:f033779682699ff4ff38968d16afb6c67201973a502e24085b0f484d5bfb9d68';
 export function productionSongBudget(product:'improvise'|'music-dna',profile=CLOUD_COST_PROFILE){
  if(!CLOUD_PROFILES.includes(profile))throw Error('Unknown song cost profile');
  const faster=profile===CLOUD_4090_DIAGNOSTIC_PROFILE;
