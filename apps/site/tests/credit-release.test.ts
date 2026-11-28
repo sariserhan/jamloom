@@ -3,7 +3,7 @@ import {creditLaunchAuthorized,creditSalesAuthorized,creditCapacityForSales} fro
 import {CREDIT_CATALOG_VERSION,creditSalesQualified,assertCatalogBudget,songCreditPrice} from '../lib/credit-catalog';
 import {capacityPermitHash} from '../lib/cloud-capacity-permit';
 import {CLOUD_COST_PROFILE,CLOUD_WORKER_IMAGE} from '../lib/cloud-production-profile';
-const now=1800000000000,permit={id:'public-launch-fixture',startsAt:now-1000,expiresAt:now+6*86400000,capMicros:10000000,cycleMicros:750000,cycleSeconds:1860};
+const now=1800000000000,permit={id:'public-launch-fixture',startsAt:now-1000,expiresAt:now+6*86400000,capMicros:10000000,cycleMicros:750000,cycleSeconds:2100};
 const env={JAMLOOM_CREDIT_LAUNCH_APPROVAL:CREDIT_CATALOG_VERSION,JAMLOOM_CLOUD_SONGS_ENABLED:'true',JAMLOOM_CLOUD_COST_PROFILE:CLOUD_COST_PROFILE,JAMLOOM_CLOUD_CAPACITY_PERMIT:JSON.stringify(permit),RUNPOD_ENDPOINT_ID:'fixture-endpoint'};
 test('finite launch authorization does not fabricate economic qualification or waive credit budgets',()=>{
  assert(creditLaunchAuthorized(env,now));assert(creditSalesAuthorized(env,now));assert.equal(creditSalesQualified(env),false);

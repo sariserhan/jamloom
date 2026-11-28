@@ -25,7 +25,7 @@ test('admission accepts the observed active-worker counter without requiring cac
  for(const bad of [null,{}, {jobs}, {jobs,workers:empty}, {jobs:{...jobs,inQueue:1},workers:{...empty,idle:1}}, {jobs:{...jobs,inProgress:1},workers:{...empty,ready:1}}, {jobs,workers:{...empty,idle:'1'}}, {jobs,workers:{...empty,idle:-1}}, {jobs,workers:{idle:1}}])assert.equal(hasReadySongWorker(bad),false);
 });
 test('production candidate preserves fixed prices and enforces the measured product deadlines',()=>{
- for(const [product,cap,execution,ttl] of [['improvise',68400,190,220],['music-dna',138800,480,540]] as const){
+ for(const [product,cap,execution,ttl] of [['improvise',68400,190,220],['music-dna',191600,720,780]] as const){
   const c=cloudSongConfig(env,product)!;
   assert.equal(c.costCapMicros,cap);assert.equal(c.executionSeconds,execution);assert.equal(c.ttlSeconds,ttl);
   assert.equal(c.budget.maxRuntimeMs/1000*c.rate+c.budget.fixedCostMicros,cap);assertCatalogBudget(songCreditPrice(product),cap,true);
@@ -33,7 +33,7 @@ test('production candidate preserves fixed prices and enforces the measured prod
  assert.throws(()=>cloudSongConfig(env),/requires a product/);
  assert.throws(()=>cloudSongConfig({...env,JAMLOOM_CLOUD_COST_PROFILE:'unknown'},'improvise'),/Unknown/);
  assert.equal(cloudSongConfig({...env,JAMLOOM_CLOUD_SONGS_ENABLED:'false'},'improvise'),null);
- const report=releaseConfiguration(env);assert(report.cloudSongConfigValid);assert.deepEqual(report.cloudPriceCompatibility.map(x=>x.costCapMicros),[68400,138800]);assert.equal(report.credits.costQualified,false);
+ const report=releaseConfiguration(env);assert(report.cloudSongConfigValid);assert.deepEqual(report.cloudPriceCompatibility.map(x=>x.costCapMicros),[68400,191600]);assert.equal(report.credits.costQualified,false);
 });
 test('capacity refuses changed image, hardware, price, scaling and extra storage before dispatch',async()=>{
  assertProductionEndpoint(endpoint,catalog);

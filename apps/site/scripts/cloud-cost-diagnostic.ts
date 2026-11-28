@@ -7,7 +7,7 @@ import {assertCatalogBudget,songCreditPrice} from '../lib/credit-catalog';
 export function costDiagnosticConfig(base:CloudSongConfig,product:'improvise'|'music-dna'):CloudSongConfig{
  if(base.live)throw Error('Cost diagnostics require an isolated test ledger');
  const rate=220,fixedCostMicros=20000;
- const [executionSeconds,ttlSeconds]=product==='improvise'?[190,220]:[480,540];
+ const [executionSeconds,ttlSeconds]=product==='improvise'?[190,220]:[720,780];
  const costCapMicros=rate*ttlSeconds+fixedCostMicros;
  assertCatalogBudget(songCreditPrice(product),costCapMicros,true);
  return {...base,rate,executionSeconds,ttlSeconds,fixedCostMicros,costCapMicros,
