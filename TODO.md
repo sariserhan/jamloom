@@ -9,6 +9,7 @@ When something finishes, add one dated line to the history and remove it here.
 
 ## Open
 
+- [ ] **Music DNA style adherence — FAIL (owner, Nov 28).** First Cinematic song did not sound cinematic; style screen also failed (5 of the last 6 hosted songs miss their style). Owner to choose a fix: retry/best-of-two on screen failure (extra GPU per song, needs approval), caption/guidance tuning (needs paid test songs), and/or analyzing favorites' audio (reverses the no-recordings design; needs owner and terms decision).
 - [ ] **Neon usage check (after Nov 15 reset).** Owner reset the Free allowance on 2026-11-15 05:29 UTC (0/100 CU-hours, period to Dec 1). After the idle-tab refresh fix deploys, confirm the compute suspends and usage stays well under ~6 CU-hours/day; if not, find the remaining traffic or consider the paid Launch plan (~$20/month, needs approval).
 - [ ] **[OWNER] GPU permit expires Nov 20, 15:59 UTC.** Applied Nov 13: a $3/7-day permit (`review-55178491…`, four $0.75 cycles) replaced the unused $10 one, and a $3 reviewer song allowance is on (reviewer access to Dec 12). Captured Stripe payments fund further cycles at 20%. Before Nov 20, decide whether to renew, especially if Apple review is still open.
 - [ ] **[OWNER] Apple App Review (build 40).** The 4.3/4.2.6 response was submitted Nov 9; awaiting Apple. After approval, release manually. Stripe renewal pauses do not pause Apple subscriptions; confirm native operating funding before release.
