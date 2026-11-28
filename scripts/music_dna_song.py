@@ -25,6 +25,30 @@ LYRIC_LINE_LIMITS = {'verse_1': (4, 4), 'chorus': (4, 4), 'verse_2': (4, 4),
                      'bridge': (2, 4), 'outro': (1, 2)}
 
 
+# Listener-stated mood/tempo: the only feel signal for songs the model does not recognize.
+MOODS = {'dark': ('dark, melancholic', 'minor key, sorrowful restrained vocals, slow-building tension'),
+         'bright': ('bright, hopeful', 'major key, warm open harmony, uplifting joyful vocals')}
+PACES = ('slow', 'medium', 'fast')
+
+
+def listener_choice(profile):
+    choice = {k: profile[k] for k in ('mood', 'pace') if profile.get(k) is not None}
+    if choice.get('mood', 'dark') not in MOODS or choice.get('pace', 'slow') not in PACES:
+        raise ValueError('Invalid mood or tempo choice')
+    return choice
+
+
+def apply_listener_choice(guidance, direction, choice):
+    if not choice:return guidance
+    guidance = {**guidance, 'listener': choice}
+    if 'pace' in choice:
+        low, high = direction['bpm']; span = (high-low)//3
+        guidance['bpm'] = {'slow': [low, low+span], 'medium': [low+span, high-span], 'fast': [high-span, high]}[choice['pace']]
+    if 'mood' in choice:
+        guidance['caption'] = ', '.join(v for v in (MOODS[choice['mood']][1], guidance['caption']) if v)
+    return guidance
+
+
 def favorites(value):
     if not isinstance(value, dict) or not isinstance(value.get('references'), list) or not 1 <= len(value['references']) <= 5000:
         raise ValueError('Add one to 5000 favorites')
@@ -87,7 +111,8 @@ def song_sections(lyrics):
 
 def performance_caption(direction, case, sound, traits=None, retry=False, guidance=None):
     # The pinned singer truncates its text encoder input; keep essentials inside its 512-character contract.
-    core=(f"{direction['label']}; {case['bpm']} BPM; {direction['energy']}. "
+    mood=((guidance or {}).get('listener') or {}).get('mood')
+    core=(f"{direction['label']}; {case['bpm']} BPM; {MOODS[mood][0] if mood else direction['energy']}. "
           f"{', '.join(direction['instruments'])}. "
           f"Natural expressive {case['voice']} lead singing in {LANGUAGES[case['vocal_language']]}. ")
     if 'vocal_profile' in case:core+=vocal_description(case)+'. '
@@ -243,7 +268,7 @@ def draft(work):
                     return safe
                 messages.extend([{'role':'assistant','content':raw},{'role':'user','content':f'Fix the validation error: {error}. Return all {len(batch)} tracks with every field, using null or [] for unknown details.'}])
     tracks,reused=interpret_tracks(all_refs,manifest['revision'],request.get('track_profiles',[]),infer,seed)
-    guidance=sound_guidance(tracks,direction,seed)
+    guidance=apply_listener_choice(sound_guidance(tracks,direction,seed),direction,listener_choice(request['profile']))
     (work/'sound-profile.json').write_text(json.dumps({'track_profiles':tracks,'guidance':guidance,'reused':reused},ensure_ascii=False,indent=2))
     # Every genre counts; detailed interpretations and songwriter examples are bounded.
     preferred=set(guidance['references'])
@@ -259,6 +284,7 @@ def draft(work):
     system = '''You are a music producer and original songwriter. A listener supplies ONLY favorite songs/artists.
 The full list is counted in required_direction.families and total. Favorites are a bounded sample of individual examples when the list is large. Do not mistake sample proportions for the full-list balance. Follow the supplied required_direction exactly:
 groove, harmonic color, instruments, production texture, emotional energy, vocal phrasing and arrangement.
+If required_sound.listener is present, the listener explicitly chose that mood and/or pace; it overrides the genre's default energy and tempo while keeping the genre's instruments.
 Use required_sound to shape this take: its selected group contains compatible songs within the required genre. Follow its tempo range, rhythm, texture, production, vocal delivery and arrangement where known. Do not blend conflicting groups. Unknown details are creative choices, not facts about the favorites. Sound descriptions are model estimates, never measured audio. Required genre instruments remain the foundation; sound-profile instruments are optional additions, never replacements. Put the selected sound traits first in sound so they reach the singer.
 For recognizable tracks use your musical knowledge cautiously. Never invent acoustic measurements or claim you listened.
 For unfamiliar tracks use supplied catalogue_genre only; if neither is known mark unknown. Do not force unrelated genres together.

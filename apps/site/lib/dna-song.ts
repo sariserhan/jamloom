@@ -36,7 +36,7 @@ export function localSingerRoot(request:Request,configured=process.env.JAMLOOM_D
 export function songInput(value:unknown){
  const profile=favoriteList(validateTaste(value));
  if(!profile.references.length)throw Error('Add at least one favorite first.');
- return {references:profile.references,referenceMetadata:profile.referenceMetadata??[],...(profile.vocalLanguage?{vocalLanguage:profile.vocalLanguage}:{})};
+ return {references:profile.references,referenceMetadata:profile.referenceMetadata??[],...(profile.vocalLanguage?{vocalLanguage:profile.vocalLanguage}:{}),...(profile.mood?{mood:profile.mood}:{}),...(profile.pace?{pace:profile.pace}:{})};
 }
 function stop(active:Running){
  if(active.child.pid){try{process.kill(-active.child.pid,'SIGKILL');}catch(error){if((error as NodeJS.ErrnoException).code!=='ESRCH')throw error;}}

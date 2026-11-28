@@ -9,13 +9,33 @@ import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from music_dna_song import favorites, song_plan, parse_draft, run, draft, retry_direction, performance_caption, check_render
+from music_dna_song import listener_choice, apply_listener_choice, favorites, song_plan, parse_draft, run, draft, retry_direction, performance_caption, check_render
 from singing_response import caption, digest, text_field, VOCAL_PROFILES, load_plan
 from dna_direction import direction_for
 from dna_direction import POLICY
 from dna_sound import unknown, sound_guidance
 from dna_language import choose_language, COUNTRY_LANGUAGES, LANGUAGES
 from evaluate_dna_variants import prepare as prepare_variant, verify as verify_variant
+
+
+class ListenerChoice(unittest.TestCase):
+    def test_dark_slow_choice_narrows_tempo_and_leads_the_caption(self):
+        refs = favorites({'references': ['I Will Never Die — Nam Hye Seung'],
+                          'referenceMetadata': [{'reference': 'I Will Never Die — Nam Hye Seung', 'genre': 'Soundtrack'}]})
+        direction = direction_for(refs)
+        self.assertEqual(direction['id'], 'cinematic')
+        base = sound_guidance([unknown(refs[0])], direction, 1)
+        self.assertEqual(apply_listener_choice(base, direction, listener_choice({})), base)
+        guided = apply_listener_choice(base, direction, listener_choice({'mood': 'dark', 'pace': 'slow'}))
+        self.assertEqual(guided['bpm'], [70, 93])
+        self.assertTrue(guided['caption'].startswith('minor key'))
+        case = {'bpm': 80, 'voice': 'female', 'vocal_language': 'en'}
+        text = performance_caption(direction, case, 'Strings', guidance=guided)
+        self.assertIn('dark, melancholic', text); self.assertNotIn('epic.', text)
+        self.assertLess(text.index('minor key'), text.index('Strings'))
+        self.assertEqual(apply_listener_choice(base, direction, {'pace': 'fast'})['bpm'], [117, 140])
+        for bad in ({'mood': 'angry'}, {'pace': 'turbo'}):
+            with self.assertRaises(ValueError):listener_choice(bad)
 
 
 class MusicDnaSong(unittest.TestCase):

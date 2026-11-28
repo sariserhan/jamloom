@@ -45,7 +45,7 @@ export function TasteNotebook(){
  const earlier=takes.filter(s=>!current.includes(s));
  const taste=automaticTaste(profile),locked=busy||rendering||playlistBusy;
  const publicConsent=visibility==='public';
- const selectionKey=favoriteKey(snapshot)+':'+visibility;
+ const feel=`:${profile.mood??'auto'}:${profile.pace??'auto'}`,selectionKey=favoriteKey(snapshot)+feel+':'+visibility;
  const generationPrice=quote?.key===selectionKey?quote.credits:songCreditPrice('music-dna',visibility).credits;
  useEffect(()=>{setQuote(current=>current?.key===selectionKey?current:null);requestId.current=null;},[selectionKey]);
  const analysis=useRef<AbortController|null>(null),writable=useRef(false),mounted=useRef(true);
@@ -146,7 +146,7 @@ export function TasteNotebook(){
    // One click: when the music studio is off, the submit below starts it and the song waits in line.
    if(readiness.available!==true&&readiness.canPrepare!==true){setCanCreate(false);throw Error('Song creation is temporarily unavailable. Please try again shortly. Your credits have not been used.');}
    const resolved=quote?.key===selectionKey&&quote.expiresAt>Date.now()?profile:await resolveFavoriteMetadata(profile,controller.signal);controller.signal.throwIfAborted();setProfile(resolved);
-   const key=favoriteKey({...resolved,referenceMetadata:resolved.referenceMetadata??[]})+':'+visibility;
+   const key=favoriteKey({...resolved,referenceMetadata:resolved.referenceMetadata??[]})+feel+':'+visibility;
    let accepted=quote?.key===key&&quote.expiresAt>Date.now()?quote:null;
    if(!accepted){
     const priced=await fetch('/api/taste/song',{method:'POST',headers:{'Content-Type':'application/json','X-Jamloom-DNA':'1'},body:JSON.stringify({action:'quote',profile:resolved,visibility,publicConsent}),signal:controller.signal});
@@ -216,6 +216,10 @@ export function TasteNotebook(){
  <details className="dna-language"><summary>Song language <span>{(languages.languages as Record<string,string>)[profile.vocalLanguage??'auto']??'Automatic'}</span></summary>
  <label>Singing language<select disabled={locked||!loaded} value={profile.vocalLanguage??'auto'} onChange={e=>{writable.current=true;setProfile({...profile,vocalLanguage:e.target.value});}}><option value="auto">Choose from my favorites</option>{Object.entries(languages.languages).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
  <details><summary>How language is chosen</summary><p>Automatic language follows your favorites, with a small boost for matching languages in your approximate country. English-only favorites stay English wherever you are. Choose a language above to keep it fixed.</p></details></details>
+ <details className="dna-language"><summary>Mood and tempo <span>{profile.mood||profile.pace?[profile.mood,profile.pace].filter(Boolean).map(v=>v![0].toUpperCase()+v!.slice(1)).join(' · '):'Automatic'}</span></summary>
+ <label>Mood<select disabled={locked||!loaded} value={profile.mood??''} onChange={e=>{writable.current=true;setProfile({...profile,mood:(e.target.value||undefined) as Taste['mood']});}}><option value="">From my favorites</option><option value="dark">Dark, melancholic</option><option value="bright">Bright, hopeful</option></select></label>
+ <label>Tempo<select disabled={locked||!loaded} value={profile.pace??''} onChange={e=>{writable.current=true;setProfile({...profile,pace:(e.target.value||undefined) as Taste['pace']});}}><option value="">From my favorites</option><option value="slow">Slow</option><option value="medium">Medium</option><option value="fast">Fast</option></select></label>
+ <p>We don’t listen to your favorites, so for songs we don’t recognize, tell us how they feel. The genre still comes from your list.</p></details>
  </div></div>
  {!promptOpen&&<p role="status">{message}</p>}
  <dialog ref={prompt} className="dna-generation-dialog" aria-labelledby="dna-generation-title" onCancel={event=>{event.preventDefault();void dismissPrompt();}} onClose={()=>{setPromptOpen(false);generationButton.current?.focus();}}>
@@ -224,7 +228,7 @@ export function TasteNotebook(){
  <label><input type="radio" name="dna-visibility" checked={visibility==='public'} onChange={()=>{setVisibility('public');setQuote(null);requestId.current=null;}}/>Public · {songCreditPrice('music-dna','public').credits} credits</label><p>Your finished song appears in Community on the website and app. Your favorites and account stay private.</p>
  <label><input type="radio" name="dna-visibility" checked={visibility==='private'} onChange={()=>{setVisibility('private');setQuote(null);requestId.current=null;}}/>Private · {songCreditPrice('music-dna','private').credits} credits</label><p>Only you can listen or download.</p>
  </fieldset>
- <p>{quote&&quote.key===favoriteKey(snapshot)+':'+visibility?`This song: ${quote.credits} ${quote.credits===1?'credit':'credits'}.`:`${songCreditPrice('music-dna',visibility).credits} credits per song.`} The quoted price is fixed before you start. Failed or cancelled songs return your credits.</p>
+ <p>{quote&&quote.key===selectionKey?`This song: ${quote.credits} ${quote.credits===1?'credit':'credits'}.`:`${songCreditPrice('music-dna',visibility).credits} credits per song.`} The quoted price is fixed before you start. Failed or cancelled songs return your credits.</p>
  <GenerationAccountNotice account={account} credits={generationPrice} returnTo="/music-dna" onRefresh={()=>void checkAccount()}/>
  {account.state==='ready'&&canCreate!==true&&(canPrepare?<p>If the music studio is off, pressing Generate starts it. That usually takes 5–10 minutes, then your song begins automatically. You can close this page; we’ll email you when your song is ready.</p>:canCreate===false&&<p role="status">Song creation is unavailable right now. Your favorites are saved and no credits have been used. Please try again later.</p>)}
  <div className="product-actions">{account.state!=='signed-out'&&<button className="primary" disabled={locked||account.state!=='ready'||account.available<generationPrice||(canCreate!==true&&!canPrepare)} onClick={generate}>{rendering?'Preparing your song…':`Generate song · ${generationPrice} ${generationPrice===1?'credit':'credits'}`}</button>}<button className="secondary" onClick={dismissPrompt}>{rendering?'Cancel composition':'Cancel'}</button></div>

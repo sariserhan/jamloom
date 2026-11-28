@@ -135,10 +135,11 @@ def validate(value):
     from song_duration import validate_duration
     if 'duration_seconds' in payload:validate_duration(value['product'],payload['duration_seconds'])
     if value['product'] == 'music-dna':
-        from music_dna_song import favorites
+        from music_dna_song import favorites, listener_choice
         from dna_direction import direction_for
         from dna_language import language
         direction_for(favorites(payload.get('profile')))
+        listener_choice(payload['profile'])
         language(payload['profile'].get('vocalLanguage', 'en')) if payload['profile'].get('vocalLanguage', 'auto') != 'auto' else None
         if type(payload.get('seed')) is not int or not 0 <= payload['seed'] < 2**32:
             raise ValueError('Invalid seed')

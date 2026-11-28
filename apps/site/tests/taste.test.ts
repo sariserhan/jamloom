@@ -70,3 +70,14 @@ test('favorite search ranks artists and tracks, tolerates a typo and preserves U
  assert.ok(searchTasteReferences('').length<=8);
  assert.ok(searchTasteReferences('j').some(r=>r.kind==='Artist'));
 });
+
+test('mood and tempo are optional, validated and forwarded to the song input',async()=>{
+ const {songInput}=await import('../lib/dna-song');
+ const base={...emptyTaste,references:['I Will Never Die — Nam Hye Seung']};
+ assert.deepEqual(validateTaste({...base,mood:'dark',pace:'slow'}).mood,'dark');
+ assert.equal('mood' in validateTaste(base),false);
+ assert.throws(()=>validateTaste({...base,mood:'angry'}),/mood or tempo/);
+ assert.throws(()=>validateTaste({...base,pace:'turbo'}),/mood or tempo/);
+ const input=songInput({...base,mood:'dark',pace:'slow'});
+ assert.equal(input.mood,'dark');assert.equal(input.pace,'slow');
+});
