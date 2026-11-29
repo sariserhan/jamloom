@@ -34,7 +34,11 @@ class ListenerChoice(unittest.TestCase):
         self.assertIn('dark, melancholic', text); self.assertNotIn('epic.', text)
         self.assertLess(text.index('minor key'), text.index('Strings'))
         self.assertEqual(apply_listener_choice(base, direction, {'pace': 'fast'})['bpm'], [117, 140])
-        for bad in ({'mood': 'angry'}, {'pace': 'turbo'}):
+        self.assertEqual(listener_choice({'instrumental': True}), {'instrumental': True})
+        self.assertEqual(listener_choice({'instrumental': False}), {})
+        solo = performance_caption(direction, {**case, 'instrumental': True, 'vocal_profile': 'x'}, 'Strings')
+        self.assertIn('no sung or spoken vocals', solo); self.assertNotIn('singing', solo)
+        for bad in ({'mood': 'angry'}, {'pace': 'turbo'}, {'instrumental': 'yes'}):
             with self.assertRaises(ValueError):listener_choice(bad)
 
 
@@ -49,6 +53,12 @@ class MusicDnaSong(unittest.TestCase):
                      'direction_id': 'soul', 'energy': direction_for(self.refs)['energy'], 'instruments': direction_for(self.refs)['instruments'], 'voice': 'female', 'bpm': 94,
                      'lyrics': '\n'.join('['+s+']\n'+'New days bring us closer to the light\n'*4
                                          for s in ['Verse 1', 'Chorus', 'Verse 2', 'Bridge', 'Chorus', 'Outro'])}
+
+    def test_instrumental_choice_makes_a_valid_plan_without_singing(self):
+        guidance = {'bpm': [72, 116], 'caption': '', 'listener': {'instrumental': True}}
+        case = song_plan(self.data, self.refs, 123, guidance=guidance)['cases'][0]
+        self.assertTrue(case['instrumental']); self.assertEqual(case['lyrics'], '[Instrumental]')
+        self.assertNotIn('singer_reference', case); self.assertIn('no sung or spoken vocals', case['song_caption'])
 
     def test_negative_style_exclusions_do_not_become_positive_instructions(self):
         from music_dna_song import affirmative_sound

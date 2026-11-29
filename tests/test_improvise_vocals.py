@@ -41,7 +41,8 @@ class ImproviseVocals(unittest.TestCase):
             bad=copy.deepcopy(plan);bad['schema']='jamloom-dna-song-1'
             bad['cases'][0]['duration']=100
             bad['cases'][0]['song_caption']='Original Music DNA direction'
-            with self.assertRaisesRegex(ValueError,'Improvise-only'):validate_plan(bad)
+            # Owner request 2026-11-29: Music DNA may be instrumental by listener choice.
+            self.assertTrue(validate_plan(bad)['cases'][0]['instrumental'])
             self.assertEqual(caption({'song_caption':'Music DNA direction'}),'Music DNA direction')
 
     def test_render_boundary_receives_instrumental_flag_and_no_singer_audio(self):

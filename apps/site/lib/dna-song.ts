@@ -36,7 +36,7 @@ export function localSingerRoot(request:Request,configured=process.env.JAMLOOM_D
 export function songInput(value:unknown){
  const profile=favoriteList(validateTaste(value));
  if(!profile.references.length)throw Error('Add at least one favorite first.');
- return {references:profile.references,referenceMetadata:profile.referenceMetadata??[],...(profile.vocalLanguage?{vocalLanguage:profile.vocalLanguage}:{}),...(profile.mood?{mood:profile.mood}:{}),...(profile.pace?{pace:profile.pace}:{})};
+ return {references:profile.references,referenceMetadata:profile.referenceMetadata??[],...(profile.vocalLanguage?{vocalLanguage:profile.vocalLanguage}:{}),...(profile.mood?{mood:profile.mood}:{}),...(profile.pace?{pace:profile.pace}:{}),...(profile.instrumental?{instrumental:true}:{})};
 }
 function stop(active:Running){
  if(active.child.pid){try{process.kill(-active.child.pid,'SIGKILL');}catch(error){if((error as NodeJS.ErrnoException).code!=='ESRCH')throw error;}}
@@ -214,7 +214,7 @@ export async function dnaSong(request:Request,context?:DnaContext){
    if(file==='plan'&&(example||owns))return new Response(await readFile(join(work,'plan.json'),'utf8'),{headers:{...privateHeaders,'Content-Type':'application/json','Content-Disposition':'attachment; filename="jamloom-song.json"'}});
    return json({error:'Unknown file.'},404);
   }
-  const publicPlan=plan?{title:plan.title,language:plan.language,cases:plan.cases?.map((c:{lyrics:string;voice:string;bpm:number})=>({lyrics:c.lyrics,voice:c.voice,bpm:c.bpm}))}:undefined;
+  const publicPlan=plan?{title:plan.title,language:plan.language,cases:plan.cases?.map((c:{lyrics:string;voice:string;bpm:number;instrumental?:boolean})=>({lyrics:c.lyrics,voice:c.voice,bpm:c.bpm,...(c.instrumental?{instrumental:true}:{})}))}:undefined;
   return json({...status,id,plan:example||owns?plan:publicPlan,...(example||owns?{profile:input.profile}:{}),direction:example||owns?input.direction:{id:input.direction?.id,label:input.direction?.label},legacy,styleChecked:!legacy&&status.state==='completed'&&!!result.styleMatch,...(status.state==='completed'?{styleMatch:result.styleMatch}:{}),visibility:record?.visibility,withdrawn:!!record?.withdrawn_at,owned:owns});
  }catch(error){
   if(error instanceof AudioError)return json({error:error.message},error.status);

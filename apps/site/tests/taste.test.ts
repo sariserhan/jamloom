@@ -80,4 +80,7 @@ test('mood and tempo are optional, validated and forwarded to the song input',as
  assert.throws(()=>validateTaste({...base,pace:'turbo'}),/mood or tempo/);
  const input=songInput({...base,mood:'dark',pace:'slow'});
  assert.equal(input.mood,'dark');assert.equal(input.pace,'slow');
+ assert.equal(songInput({...base,instrumental:true}).instrumental,true);
+ assert.equal('instrumental' in songInput({...base,instrumental:false}),false);
+ assert.throws(()=>validateTaste({...base,instrumental:'yes'}),/instrumental/);
 });

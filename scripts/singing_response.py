@@ -211,10 +211,11 @@ def validate_plan(plan):
         lyrics = text_field(c.get('lyrics'), 4000 if song else 1600, 'lyrics')
         if 'instrumental' in c:
             from improvise_vocals import INSTRUMENTAL_STYLES
-            if type(c['instrumental']) is not bool or song:
-                raise ValueError('Instrumental choice is Improvise-only')
+            if type(c['instrumental']) is not bool:
+                raise ValueError('Invalid instrumental choice')
             if c['instrumental']:
-                if genre not in INSTRUMENTAL_STYLES or lyrics != '[Instrumental]' or c.get('vocal_identity') or c.get('singer_reference'):
+                # Music DNA: listener-chosen (any genre). Improvise: only its instrumental styles.
+                if (not song and genre not in INSTRUMENTAL_STYLES) or lyrics != '[Instrumental]' or c.get('vocal_identity') or c.get('singer_reference'):
                     raise ValueError('Invalid instrumental arrangement or singer reference')
                 continue
         words = re.sub(r'\[[^\]]*\]', '', lyrics).split()

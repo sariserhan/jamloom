@@ -35,6 +35,8 @@ def listener_choice(profile):
     choice = {k: profile[k] for k in ('mood', 'pace') if profile.get(k) is not None}
     if choice.get('mood', 'dark') not in MOODS or choice.get('pace', 'slow') not in PACES:
         raise ValueError('Invalid mood or tempo choice')
+    if profile.get('instrumental') not in (None, False, True):raise ValueError('Invalid instrumental choice')
+    if profile.get('instrumental'):choice['instrumental'] = True
     return choice
 
 
@@ -114,8 +116,9 @@ def performance_caption(direction, case, sound, traits=None, retry=False, guidan
     mood=((guidance or {}).get('listener') or {}).get('mood')
     core=(f"{direction['label']}; {case['bpm']} BPM; {MOODS[mood][0] if mood else direction['energy']}. "
           f"{', '.join(direction['instruments'])}. "
-          f"Natural expressive {case['voice']} lead singing in {LANGUAGES[case['vocal_language']]}. ")
-    if 'vocal_profile' in case:core+=vocal_description(case)+'. '
+          + ("Instrumental only, no sung or spoken vocals; a lead instrument carries the melody. " if case.get('instrumental') else
+             f"Natural expressive {case['voice']} lead singing in {LANGUAGES[case['vocal_language']]}. "))
+    if 'vocal_profile' in case and not case.get('instrumental'):core+=vocal_description(case)+'. '
     detail=('Swinging ride cymbal, walking upright bass, syncopated piano comping and extended jazz chords. '
             if retry and direction['id']=='jazz' else direction['traits']+' ' if retry else '')
     detail=(guidance['caption']+'. ' if guidance and guidance['caption'] else '')+detail
@@ -184,7 +187,10 @@ def song_plan(data, refs, seed, requested_language='auto', vocal_profile=None, d
     case = {'id': f'{genre}-{voice}', 'genre': genre, 'voice': voice, 'seed': seed,
             'vocal_profile':vocal_profile if vocal_profile is not None else choose_vocal_profile(seed,voice),
             'duration': choose_duration('music-dna',seed,duration), 'bpm': data.get('bpm'), 'lyrics': data.get('lyrics'), 'vocal_language':code}
-    cast_singer_reference(case)
+    if ((guidance or {}).get('listener') or {}).get('instrumental'):
+        # ponytail: the planner still writes lyrics (validated, then dropped); skip that step if planner time matters.
+        case.update(instrumental=True, lyrics='[Instrumental]')
+    else:cast_singer_reference(case)
     case['song_caption']=performance_caption(direction,case,sound,traits,guidance=guidance)
     if all_refs is not None:
         interpreted={note['reference']:note for note in notes}
@@ -284,6 +290,7 @@ def draft(work):
     system = '''You are a music producer and original songwriter. A listener supplies ONLY favorite songs/artists.
 The full list is counted in required_direction.families and total. Favorites are a bounded sample of individual examples when the list is large. Do not mistake sample proportions for the full-list balance. Follow the supplied required_direction exactly:
 groove, harmonic color, instruments, production texture, emotional energy, vocal phrasing and arrangement.
+If required_sound.listener.instrumental is true, the song has no vocals: describe vocal_delivery as the lead instrument's phrasing (lyrics are still required but will not be sung).
 If required_sound.listener is present, the listener explicitly chose that mood and/or pace; it overrides the genre's default energy and tempo while keeping the genre's instruments.
 Use required_sound to shape this take: its selected group contains compatible songs within the required genre. Follow its tempo range, rhythm, texture, production, vocal delivery and arrangement where known. Do not blend conflicting groups. Unknown details are creative choices, not facts about the favorites. Sound descriptions are model estimates, never measured audio. Required genre instruments remain the foundation; sound-profile instruments are optional additions, never replacements. Put the selected sound traits first in sound so they reach the singer.
 For recognizable tracks use your musical knowledge cautiously. Never invent acoustic measurements or claim you listened.

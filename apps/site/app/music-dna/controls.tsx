@@ -16,7 +16,7 @@ import {MAX_FAVORITES} from '../../lib/taste-limits';
 import {PlaylistPicker} from './playlist-picker';
 import {tasteCatalogue,type ReferenceMetadata} from '../../lib/taste-catalogue';
 import {GenerationProgress,type SongProgress} from '../generation-progress';
-type SongPlan={sound_guidance?:{total:number;interpreted?:number;described:number};language?:{code:string;label:string;basis:string};musical_traits?:Record<string,string>;title:string;summary:string;favorites?:{reference:string}[];influences:{reference:string;basis:string;description:string}[];cases:{lyrics:string;song_caption:string;bpm:number;voice:string}[]};
+type SongPlan={sound_guidance?:{total:number;interpreted?:number;described:number};language?:{code:string;label:string;basis:string};musical_traits?:Record<string,string>;title:string;summary:string;favorites?:{reference:string}[];influences:{reference:string;basis:string;description:string}[];cases:{lyrics:string;song_caption:string;bpm:number;voice:string;instrumental?:boolean}[]};
 type Song={id:string;state:string;phase?:string;message:string;plan?:SongPlan;profile?:FavoriteSnapshot;direction?:{label:string};legacy?:boolean;styleChecked?:boolean;styleMatch?:string};
 const songUrl=(id:string)=>`/api/taste/song?id=${id}`;
 const pendingKey='jamloom-dna-pending';
@@ -45,7 +45,7 @@ export function TasteNotebook(){
  const earlier=takes.filter(s=>!current.includes(s));
  const taste=automaticTaste(profile),locked=busy||rendering||playlistBusy;
  const publicConsent=visibility==='public';
- const feel=`:${profile.mood??'auto'}:${profile.pace??'auto'}`,selectionKey=favoriteKey(snapshot)+feel+':'+visibility;
+ const feel=`:${profile.mood??'auto'}:${profile.pace??'auto'}:${profile.instrumental?'instrumental':'vocal'}`,selectionKey=favoriteKey(snapshot)+feel+':'+visibility;
  const generationPrice=quote?.key===selectionKey?quote.credits:songCreditPrice('music-dna',visibility).credits;
  useEffect(()=>{setQuote(current=>current?.key===selectionKey?current:null);requestId.current=null;},[selectionKey]);
  const analysis=useRef<AbortController|null>(null),writable=useRef(false),mounted=useRef(true);
@@ -177,7 +177,7 @@ export function TasteNotebook(){
  }
  function clear(){try{localStorage.removeItem('jamloom-taste-v1');localStorage.removeItem('jamloom-dna-preference');writable.current=true;setProfile(emptyTaste);setMessage('Favorites deleted from this device.');}catch{setMessage('Storage is unavailable. Clear site data in your browser settings.');}}
  function songCard(take:Song,i:number){return <article key={take.id} data-song-id={take.id}>
- <h4>{take.plan?.title??`Song ${i+1}`}</h4><p>2 min · AI singing{take.plan?.language?` · ${take.plan.language.label}`:''}{take.direction?` · ${take.direction.label}`:''}</p>
+ <h4>{take.plan?.title??`Song ${i+1}`}</h4><p>2 min · {take.plan?.cases[0].instrumental?'Instrumental':'AI singing'}{take.plan?.language&&!take.plan.cases[0].instrumental?` · ${take.plan.language.label}`:''}{take.direction?` · ${take.direction.label}`:''}</p>
  <p><strong>Made from:</strong> {take.profile?.references.slice(0,12).join(' · ')??'Original list unavailable'}{(take.profile?.references.length??0)>12?` · and ${take.profile!.references.length-12} more`:''}</p>
  {take.plan?.sound_guidance?.interpreted!==undefined&&<p>All {take.plan.sound_guidance.total} favorites contribute their available genre metadata. Detailed interpretation covers {take.plan.sound_guidance.interpreted}; {take.plan.sound_guidance.described} have recognizable sound traits. These are model estimates, including language, not audio analysis.</p>}
  {take.profile?.referenceMetadata?.length? <p>{[...new Set(take.profile.referenceMetadata.map(m=>m.genre))].join(' · ')}</p>:null}
@@ -186,7 +186,7 @@ export function TasteNotebook(){
  <div className="product-actions"><a className="secondary" href={`${songUrl(take.id)}&file=audio&download=1`} download>Download song</a><a className="secondary" href={`${songUrl(take.id)}&file=plan`} download>Download song notes</a></div>
  {take.styleChecked&&<SongFeedback id={take.id} account={cloud}/>}
  {take.plan?.musical_traits&&<details><summary>The musical choices</summary><dl>{Object.entries(take.plan.musical_traits).map(([key,value])=><div key={key}><dt>{key.replaceAll('_',' ')}</dt><dd>{value}</dd></div>)}</dl></details>}
- {take.plan&&<><details><summary>Lyrics</summary><p style={{whiteSpace:'pre-wrap'}}>{take.plan.cases[0].lyrics}</p></details><details><summary>How these favorites shaped this song</summary><p>{take.plan.summary}</p><ul>{take.plan.influences.slice(0,24).map(note=><li key={note.reference}><strong>{note.reference}</strong>: {note.description} {note.basis==='unknown'?'(Unrecognized)':note.basis==='genre_only'?'(Catalogue genre only)':'(Model interpretation)'}</li>)}</ul>{take.plan.influences.length>24&&<p>Showing 24 favorites. Download song notes for the complete list and its interpretation coverage.</p>}<p>{take.plan.cases[0].song_caption}</p><p>Musical direction uses catalogue metadata and model interpretation, not analysis of the original recordings. A style check cannot guarantee musical quality.</p></details></>}
+ {take.plan&&<>{!take.plan.cases[0].instrumental&&<details><summary>Lyrics</summary><p style={{whiteSpace:'pre-wrap'}}>{take.plan.cases[0].lyrics}</p></details>}<details><summary>How these favorites shaped this song</summary><p>{take.plan.summary}</p><ul>{take.plan.influences.slice(0,24).map(note=><li key={note.reference}><strong>{note.reference}</strong>: {note.description} {note.basis==='unknown'?'(Unrecognized)':note.basis==='genre_only'?'(Catalogue genre only)':'(Model interpretation)'}</li>)}</ul>{take.plan.influences.length>24&&<p>Showing 24 favorites. Download song notes for the complete list and its interpretation coverage.</p>}<p>{take.plan.cases[0].song_caption}</p><p>Musical direction uses catalogue metadata and model interpretation, not analysis of the original recordings. A style check cannot guarantee musical quality.</p></details></>}
  </article>;}
  return <section id="dna-notebook" className="product-panel">
  <ol className="dna-steps" aria-label="How Music DNA works"><li><span>1</span> Pick favorites</li><li><span>2</span> We find your sound</li><li><span>3</span> Get a song</li></ol>
@@ -216,9 +216,10 @@ export function TasteNotebook(){
  <details className="dna-language"><summary>Song language <span>{(languages.languages as Record<string,string>)[profile.vocalLanguage??'auto']??'Automatic'}</span></summary>
  <label>Singing language<select disabled={locked||!loaded} value={profile.vocalLanguage??'auto'} onChange={e=>{writable.current=true;setProfile({...profile,vocalLanguage:e.target.value});}}><option value="auto">Choose from my favorites</option>{Object.entries(languages.languages).map(([code,label])=><option key={code} value={code}>{label}</option>)}</select></label>
  <details><summary>How language is chosen</summary><p>Automatic language follows your favorites, with a small boost for matching languages in your approximate country. English-only favorites stay English wherever you are. Choose a language above to keep it fixed.</p></details></details>
- <details className="dna-language"><summary>Mood and tempo <span>{profile.mood||profile.pace?[profile.mood,profile.pace].filter(Boolean).map(v=>v![0].toUpperCase()+v!.slice(1)).join(' · '):'Automatic'}</span></summary>
+ <details className="dna-language"><summary>Mood, tempo and vocals <span>{profile.mood||profile.pace||profile.instrumental?[profile.mood,profile.pace,profile.instrumental&&'instrumental'].filter(Boolean).map(v=>(v as string)[0].toUpperCase()+(v as string).slice(1)).join(' · '):'Automatic'}</span></summary>
  <label>Mood<select disabled={locked||!loaded} value={profile.mood??''} onChange={e=>{writable.current=true;setProfile({...profile,mood:(e.target.value||undefined) as Taste['mood']});}}><option value="">From my favorites</option><option value="dark">Dark, melancholic</option><option value="bright">Bright, hopeful</option></select></label>
  <label>Tempo<select disabled={locked||!loaded} value={profile.pace??''} onChange={e=>{writable.current=true;setProfile({...profile,pace:(e.target.value||undefined) as Taste['pace']});}}><option value="">From my favorites</option><option value="slow">Slow</option><option value="medium">Medium</option><option value="fast">Fast</option></select></label>
+ <label className="dna-instrumental"><input type="checkbox" disabled={locked||!loaded} checked={!!profile.instrumental} onChange={e=>{writable.current=true;setProfile({...profile,instrumental:e.target.checked||undefined});}}/>Instrumental only (no singing)</label>
  <p>We don’t listen to your favorites, so for songs we don’t recognize, tell us how they feel. The genre still comes from your list.</p></details>
  </div></div>
  {!promptOpen&&<p role="status">{message}</p>}

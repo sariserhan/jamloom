@@ -7,7 +7,7 @@ export const tasteAspects={gentle:'Gentle mood',intense:'High energy',slow:'Rela
 export type TasteAspect=keyof typeof tasteAspects;
 export type SongPreference={reference:string;aspects:TasteAspect[];weight:number};
 export const songMoods=['dark','bright'] as const,songPaces=['slow','medium','fast'] as const;
-export type Taste={version:1;vocalLanguage?:string;mood?:typeof songMoods[number];pace?:typeof songPaces[number];references:string[];energy:typeof energies[number];tempo:number;instruments:string[];novelty:number;catalogue?:ReferenceChoice[];songPreferences?:SongPreference[];direction?:number;referenceMetadata?:ReferenceMetadata[]};
+export type Taste={version:1;vocalLanguage?:string;mood?:typeof songMoods[number];pace?:typeof songPaces[number];instrumental?:boolean;references:string[];energy:typeof energies[number];tempo:number;instruments:string[];novelty:number;catalogue?:ReferenceChoice[];songPreferences?:SongPreference[];direction?:number;referenceMetadata?:ReferenceMetadata[]};
 export const emptyTaste:Taste={version:1,references:[],energy:'balanced',tempo:110,instruments:['piano','bass','drums'],novelty:50};
 export function validateTaste(value:unknown):Taste{
  if(!value||typeof value!=='object')throw new Error('Invalid preference profile');
@@ -15,6 +15,7 @@ export function validateTaste(value:unknown):Taste{
  const p=value as Taste;
  if(p.vocalLanguage!==undefined&&(typeof p.vocalLanguage!=='string'||(p.vocalLanguage!=='auto'&&!Object.hasOwn(languages.languages,p.vocalLanguage))))throw Error('Unsupported singing language');
  if((p.mood!==undefined&&!songMoods.includes(p.mood))||(p.pace!==undefined&&!songPaces.includes(p.pace)))throw Error('Invalid mood or tempo');
+ if(p.instrumental!==undefined&&typeof p.instrumental!=='boolean')throw Error('Invalid instrumental choice');
  if(p.version!==1||!Array.isArray(p.references)||p.references.length>MAX_FAVORITES||p.references.some(s=>typeof s!=='string'||!s.trim()||s.length>160)||
  !energies.includes(p.energy)||!Number.isInteger(p.tempo)||p.tempo<60||p.tempo>180||!Number.isInteger(p.novelty)||p.novelty<0||p.novelty>100||
  !Array.isArray(p.instruments)||!p.instruments.length||p.instruments.length>6||new Set(p.instruments).size!==p.instruments.length||p.instruments.some(i=>!instruments.includes(i as typeof instruments[number])))throw new Error('Invalid preference profile');
@@ -34,7 +35,7 @@ export function validateTaste(value:unknown):Taste{
    (m.id!==undefined&&(!Number.isSafeInteger(m.id)||m.id<=0)))throw Error('Invalid preference profile');
   metadataSeen.add(m.reference);return {reference:m.reference,genre:m.genre.trim(),source:m.source,...(m.id!==undefined?{id:m.id}:{})};
  });
- return {version:1,references,...(p.vocalLanguage?{vocalLanguage:p.vocalLanguage}:{}),...(p.mood?{mood:p.mood}:{}),...(p.pace?{pace:p.pace}:{}),energy:p.energy,tempo:p.tempo,instruments:[...p.instruments],novelty:p.novelty,...(p.catalogue?{catalogue:validateChoices(p.catalogue)}:{}),...(songPreferences?{songPreferences}:{}),...(p.direction!==undefined?{direction:p.direction}:{}),...(referenceMetadata?{referenceMetadata}:{})};
+ return {version:1,references,...(p.vocalLanguage?{vocalLanguage:p.vocalLanguage}:{}),...(p.mood?{mood:p.mood}:{}),...(p.pace?{pace:p.pace}:{}),...(p.instrumental?{instrumental:true}:{}),energy:p.energy,tempo:p.tempo,instruments:[...p.instruments],novelty:p.novelty,...(p.catalogue?{catalogue:validateChoices(p.catalogue)}:{}),...(songPreferences?{songPreferences}:{}),...(p.direction!==undefined?{direction:p.direction}:{}),...(referenceMetadata?{referenceMetadata}:{})};
 }
 export function tasteBrief(profile:Taste){const p=validateTaste(profile);return {
  schema_version:'1.0-taste-brief',origin:'explicit_user_preferences',tempo_bpm:p.tempo,energy:p.energy,instruments:p.instruments,
